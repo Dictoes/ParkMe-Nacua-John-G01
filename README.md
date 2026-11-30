@@ -59,7 +59,7 @@ The Django application connects directly to PostgreSQL. Supabase's browser/clien
 
 ## Tests
 
-Run the full test suite against the PostgreSQL database configured in `.env`:
+Run the full Django test suite with PostgreSQL configured in `.env`:
 
 ```bash
 python manage.py test

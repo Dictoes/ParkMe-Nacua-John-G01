@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Server error{% endblock %}
+{% block content %}
+<div class="form-shell mx-auto text-center">
+    <p class="eyebrow mb-2">500 ERROR</p>
+    <h1 class="h2 fw-bold">Something went wrong</h1>
+    <p class="text-secondary">ParkMe could not complete your request. Please try again.</p>
+    <a class="btn btn-primary" href="{% url 'home' %}">Return home</a>
+</div>
+{% endblock %}
