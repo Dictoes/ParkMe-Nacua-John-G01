@@ -9,3 +9,7 @@ urlpatterns = [
     path("accounts/", include("accounts.urls")),
     path("vehicles/", include("vehicles.urls")),
 ]
+
+
+handler404 = "config.views.custom_404"
+handler500 = "config.views.custom_500"

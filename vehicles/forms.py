@@ -1,7 +1,7 @@
 from django import forms
 from django.core.exceptions import ValidationError
 
-from .models import Vehicle
+from .models import Vehicle, canonical_plate_number, normalize_plate_number
 
 
 class VehicleForm(forms.ModelForm):
@@ -22,15 +22,23 @@ class VehicleForm(forms.ModelForm):
         )
 
     def clean_plate_number(self):
-        plate_number = self.cleaned_data["plate_number"].strip().upper()
-        duplicate_vehicles = Vehicle.objects.filter(
-            owner=self.owner,
-            plate_number__iexact=plate_number,
-        )
-        if self.instance.pk:
-            duplicate_vehicles = duplicate_vehicles.exclude(pk=self.instance.pk)
-        if duplicate_vehicles.exists():
+        raw_plate = self.cleaned_data["plate_number"]
+        if not all(char.isalnum() or char in " - " for char in raw_plate):
             raise ValidationError(
-                "You have already added a vehicle with this plate number."
+                "Enter a valid plate number using letters, numbers, spaces, or hyphens."
+            )
+        plate_number = normalize_plate_number(raw_plate)
+        if not canonical_plate_number(plate_number):
+            raise ValidationError("Enter a valid plate number.")
+        duplicate_vehicles = Vehicle.objects.filter(owner=self.owner)
+        for vehicle in duplicate_vehicles:
+            if vehicle.pk != getattr(self.instance, "pk", None):
+                if canonical_plate_number(vehicle.plate_number) == canonical_plate_number(plate_number):
+                    raise ValidationError(
+                        "You have already added a vehicle with this plate number."
+                    )
+        if len(plate_number) > 15:
+            raise ValidationError(
+                "Plate number must be 15 characters or fewer."
             )
         return plate_number

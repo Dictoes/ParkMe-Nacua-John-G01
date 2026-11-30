@@ -90,6 +90,25 @@ class VehicleDataTests(TestCase):
         self.assertFalse(form.is_valid())
         self.assertIn("plate_number", form.errors)
 
+    def test_plate_number_rejects_invalid_characters(self):
+        form = VehicleForm(
+            {"plate_number": "!!!", "brand_model": "", "color": ""},
+            owner=self.driver,
+        )
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("plate_number", form.errors)
+
+    def test_duplicate_check_ignores_dashes_and_spaces(self):
+        Vehicle.objects.create(owner=self.driver, plate_number="ABC-123")
+        form = VehicleForm(
+            {"plate_number": "ABC 123", "brand_model": "", "color": ""},
+            owner=self.driver,
+        )
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("plate_number", form.errors)
+
 
 class VehiclePageTests(TestCase):
     def setUp(self):
@@ -194,6 +213,26 @@ class VehiclePageTests(TestCase):
 
         self.assertEqual(response.status_code, 404)
         self.assertTrue(Vehicle.objects.filter(pk=vehicle.pk).exists())
+
+    def test_invalid_vehicle_post_shows_form_error_and_saves_nothing(self):
+        self.client.force_login(self.driver)
+
+        response = self.client.post(
+            reverse("vehicles:add"),
+            {"plate_number": "!!!", "brand_model": "", "color": ""},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("plate_number", response.context["form"].errors)
+        self.assertFalse(Vehicle.objects.filter(owner=self.driver).exists())
+
+    def test_not_found_page_is_customized_for_invalid_vehicle_id(self):
+        self.client.force_login(self.driver)
+
+        response = self.client.get("/vehicles/999999/edit/")
+
+        self.assertEqual(response.status_code, 404)
+        self.assertContains(response, "Page not found", status_code=404)
 
     def test_driver_dashboard_links_to_add_vehicle_and_shows_vehicle_count(self):
         self.client.force_login(self.driver)
