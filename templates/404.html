@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Page not found{% endblock %}
+{% block content %}
+<div class="form-shell mx-auto text-center">
+    <p class="eyebrow mb-2">404 ERROR</p>
+    <h1 class="h2 fw-bold">Page not found</h1>
+    <p class="text-secondary">The page or record you requested does not exist, or you do not have access to it.</p>
+    <a class="btn btn-primary" href="{% url 'home' %}">Return home</a>
+</div>
+{% endblock %}
