@@ -6,6 +6,12 @@ from django.http import HttpResponseNotAllowed
 from django.shortcuts import redirect, render
 from django.views.decorators.cache import never_cache
 
+from parking.models import (
+    ParkingFacility,
+    ParkingLocation,
+    ParkingSession,
+    ParkingStatus,
+)
 from vehicles.models import Vehicle
 
 from .decorators import dashboard_for_user, role_required
@@ -58,12 +64,19 @@ def admin_dashboard(request):
         "dashboards/admin_dashboard.html",
         {
             "driver_count": User.objects.filter(role=Role.DRIVER).count(),
+            "facility_count": ParkingFacility.objects.count(),
+            "location_count": ParkingLocation.objects.count(),
+            "session_count": ParkingSession.objects.count(),
         },
     )
 
 
 @role_required(Role.DRIVER)
 def driver_dashboard(request):
+    user_sessions = ParkingSession.objects.filter(
+        vehicle__owner=request.user
+    ).select_related("vehicle", "location__facility", "timer")
+    active_sessions = user_sessions.filter(status=ParkingStatus.ACTIVE)
     return render(
         request,
         "dashboards/driver_dashboard.html",
@@ -74,6 +87,10 @@ def driver_dashboard(request):
                 and request.user.email
             ),
             "vehicle_count": Vehicle.objects.filter(owner=request.user).count(),
+            "active_sessions": active_sessions,
+            "active_session_count": active_sessions.count(),
+            "total_session_count": user_sessions.count(),
+            "facility_count": ParkingFacility.objects.count(),
         },
     )
 

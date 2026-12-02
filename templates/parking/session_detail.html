@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Parking session · {{ session.vehicle.plate_number }}{% endblock %}
+{% block content %}
+<div class="content-shell">
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow mb-2">PARKING SESSION</p>
+            <h1 class="h2 fw-bold mb-1">{{ session.vehicle.plate_number }}{% if session.vehicle.brand_model %} · {{ session.vehicle.brand_model }}{% endif %}</h1>
+            <p class="text-secondary mb-0">{{ session.location }}</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            {% if session.status == 'ACTIVE' %}
+                <form method="post" action="{% url 'parking:session_complete' session.pk %}" class="d-inline">
+                    {% csrf_token %}
+                    <button class="btn btn-primary" type="submit"><i class="bi bi-check2-circle me-1" aria-hidden="true"></i>Mark completed</button>
+                </form>
+            {% endif %}
+            <a class="btn btn-outline-primary" href="{% url 'parking:session_update' session.pk %}">Edit session</a>
+            <a class="btn btn-outline-danger" href="{% url 'parking:session_delete' session.pk %}">Delete</a>
+        </div>
+    </section>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-7">
+            <section class="surface-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 mb-0">Spot &amp; session summary</h2>
+                    <span class="status-badge {% if session.status == 'ACTIVE' %}status-active{% else %}status-completed{% endif %}">
+                        {{ session.get_status_display }}
+                    </span>
+                </div>
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 py-2">Vehicle</dt>
+                    <dd class="col-sm-8 py-2">{{ session.vehicle }}</dd>
+                    <dt class="col-sm-4 py-2">Facility</dt>
+                    <dd class="col-sm-8 py-2">{{ session.location.facility.name }} ({{ session.location.facility.get_facility_type_display }})</dd>
+                    <dt class="col-sm-4 py-2">Floor / level</dt>
+                    <dd class="col-sm-8 py-2">{{ session.location.floor_level }}</dd>
+                    <dt class="col-sm-4 py-2">Zone / color</dt>
+                    <dd class="col-sm-8 py-2">{{ session.location.zone }}</dd>
+                    <dt class="col-sm-4 py-2">Stall number</dt>
+                    <dd class="col-sm-8 py-2">{{ session.location.stall_number }}</dd>
+                    <dt class="col-sm-4 py-2">Parked at</dt>
+                    <dd class="col-sm-8 py-2">{{ session.parked_at|date:"M d, Y g:i A" }}</dd>
+                </dl>
+            </section>
+        </div>
+
+        <div class="col-lg-5">
+            <section class="surface-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 mb-0">Parking timer</h2>
+                    <a class="btn btn-sm btn-outline-primary" href="{% url 'parking:timer_update' session.pk %}">
+                        {% if timer %}Update timer{% else %}Set timer{% endif %}
+                    </a>
+                </div>
+                {% if timer %}
+                    <div class="mb-3">
+                        <span class="timer-pill fs-5">
+                            <i class="bi bi-stopwatch" aria-hidden="true"></i>
+                            <span class="timer-countdown" data-expiration="{{ timer.expiration_time|date:'c' }}">--:--:--</span>
+                        </span>
+                    </div>
+                    <p class="small text-secondary mb-1">Start: {{ timer.start_time|date:"M d, Y g:i A" }}</p>
+                    <p class="small text-secondary mb-3">Expires: {{ timer.expiration_time|date:"M d, Y g:i A" }}</p>
+                    <a class="btn btn-sm btn-outline-danger" href="{% url 'parking:timer_delete' session.pk %}">Remove timer</a>
+                {% else %}
+                    <div class="empty-state compact">
+                        <i class="bi bi-stopwatch" aria-hidden="true"></i>
+                        <p>No timer set for this parking session yet.</p>
+                    </div>
+                {% endif %}
+            </section>
+        </div>
+    </div>
+
+    <section class="surface-card p-4 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <h2 class="h5 mb-1">Parked-car photos &amp; landmark references</h2>
+                <p class="text-secondary small mb-0">Photos of your car, nearby pillars, signs, entrances, or short notes.</p>
+            </div>
+            <a class="btn btn-primary btn-sm" href="{% url 'parking:reference_create' session.pk %}"><i class="bi bi-camera me-1" aria-hidden="true"></i>Add photo / note</a>
+        </div>
+
+        {% if references %}
+            <div class="row g-3">
+                {% for reference in references %}
+                    <div class="col-md-6">
+                        <article class="reference-card h-100 d-flex flex-column">
+                            {% if reference.photo %}
+                                <img class="reference-photo" src="{% url 'parking:reference_photo' reference.pk %}" alt="Parking reference photo for {{ session.vehicle.plate_number }}">
+                            {% endif %}
+                            <div class="p-3 d-flex flex-column flex-grow-1 justify-content-between gap-3">
+                                <div>
+                                    {% if reference.note %}
+                                        <p class="mb-2">{{ reference.note }}</p>
+                                    {% endif %}
+                                    <p class="small text-secondary mb-0">Added {{ reference.created_at|date:"M d, Y g:i A" }}</p>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <a class="btn btn-sm btn-outline-secondary" href="{% url 'parking:reference_update' reference.pk %}">Edit</a>
+                                    <a class="btn btn-sm btn-outline-danger" href="{% url 'parking:reference_delete' reference.pk %}">Delete</a>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state compact">
+                <i class="bi bi-image" aria-hidden="true"></i>
+                <p>No photos or landmark notes added for this session yet.</p>
+            </div>
+        {% endif %}
+    </section>
+
+    <a class="btn btn-outline-secondary" href="{% url 'parking:session_list' %}">Back to parking sessions</a>
+</div>
+{% endblock %}

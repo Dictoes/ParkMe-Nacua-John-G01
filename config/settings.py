@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "accounts.apps.AccountsConfig",
     "vehicles.apps.VehiclesConfig",
+    "parking.apps.ParkingConfig",
 ]
 
 MIDDLEWARE = [

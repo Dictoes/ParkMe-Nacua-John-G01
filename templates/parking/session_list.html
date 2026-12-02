@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Parking sessions{% endblock %}
+{% block content %}
+<div class="content-shell">
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow mb-2">PARKING HISTORY</p>
+            <h1 class="h2 fw-bold mb-1">Parking sessions</h1>
+            <p class="text-secondary mb-0">Search, filter, and manage your active and completed parking records.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-primary" href="{% url 'parking:session_create' %}"><i class="bi bi-camera me-1" aria-hidden="true"></i>Park car</a>
+            <a class="btn btn-outline-primary" href="{% url 'parking:reports' %}">Reports</a>
+        </div>
+    </section>
+
+    <section class="surface-card p-3 p-md-4 mb-4">
+        <form method="get" class="row g-3 align-items-end">
+            {% if filter_form.non_field_errors %}<div class="col-12"><div class="alert alert-danger mb-0">{{ filter_form.non_field_errors }}</div></div>{% endif %}
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold" for="{{ filter_form.q.id_for_label }}">{{ filter_form.q.label }}</label>
+                {{ filter_form.q }}
+            </div>
+            <div class="col-sm-6 col-md-4">
+                <label class="form-label small fw-semibold" for="{{ filter_form.vehicle.id_for_label }}">{{ filter_form.vehicle.label }}</label>
+                {{ filter_form.vehicle }}
+            </div>
+            <div class="col-sm-6 col-md-4">
+                <label class="form-label small fw-semibold" for="{{ filter_form.facility.id_for_label }}">{{ filter_form.facility.label }}</label>
+                {{ filter_form.facility }}
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <label class="form-label small fw-semibold" for="{{ filter_form.status.id_for_label }}">{{ filter_form.status.label }}</label>
+                {{ filter_form.status }}
+            </div>
+            <div class="col-sm-6 col-md-2">
+                <label class="form-label small fw-semibold" for="{{ filter_form.floor.id_for_label }}">{{ filter_form.floor.label }}</label>
+                {{ filter_form.floor }}
+            </div>
+            <div class="col-sm-6 col-md-2">
+                <label class="form-label small fw-semibold" for="{{ filter_form.zone.id_for_label }}">{{ filter_form.zone.label }}</label>
+                {{ filter_form.zone }}
+            </div>
+            <div class="col-sm-6 col-md-2">
+                <label class="form-label small fw-semibold" for="{{ filter_form.date_from.id_for_label }}">{{ filter_form.date_from.label }}</label>
+                {{ filter_form.date_from }}
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <label class="form-label small fw-semibold" for="{{ filter_form.date_to.id_for_label }}">{{ filter_form.date_to.label }}</label>
+                {{ filter_form.date_to }}
+                {% for error in filter_form.date_to.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="col-12 d-flex flex-wrap gap-2">
+                <button class="btn btn-primary" type="submit">Apply filters</button>
+                <a class="btn btn-outline-secondary" href="{% url 'parking:session_list' %}">Reset</a>
+            </div>
+        </form>
+    </section>
+
+    <section class="surface-card p-3 p-md-4">
+        {% if page_obj.object_list %}
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Vehicle</th>
+                            <th>Location</th>
+                            <th>Parked at</th>
+                            <th>Status</th>
+                            <th>Timer</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for session in page_obj.object_list %}
+                            <tr>
+                                <td class="fw-semibold">
+                                    <a class="text-decoration-none" href="{% url 'parking:session_detail' session.pk %}">{{ session.vehicle.plate_number }}</a>
+                                    {% if session.vehicle.brand_model %}<div class="small text-secondary fw-normal">{{ session.vehicle.brand_model }}</div>{% endif %}
+                                </td>
+                                <td>
+                                    <div class="fw-semibold">{{ session.location.facility.name }}</div>
+                                    <div class="small text-secondary">Floor {{ session.location.floor_level }} · Zone {{ session.location.zone }} · Stall {{ session.location.stall_number }}</div>
+                                </td>
+                                <td class="text-nowrap">{{ session.parked_at|date:"M d, Y g:i A" }}</td>
+                                <td>
+                                    <span class="status-badge {% if session.status == 'ACTIVE' %}status-active{% else %}status-completed{% endif %}">
+                                        {{ session.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if session.timer %}
+                                        <span class="timer-pill">
+                                            <span class="timer-countdown" data-expiration="{{ session.timer.expiration_time|date:'c' }}">--:--:--</span>
+                                        </span>
+                                    {% else %}
+                                        <span class="text-secondary">—</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <a class="btn btn-sm btn-outline-primary" href="{% url 'parking:session_detail' session.pk %}">View</a>
+                                        <a class="btn btn-sm btn-outline-secondary" href="{% url 'parking:session_update' session.pk %}">Edit</a>
+                                        <a class="btn btn-sm btn-outline-danger" href="{% url 'parking:session_delete' session.pk %}">Delete</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% include "parking/_pagination.html" %}
+        {% else %}
+            <div class="empty-state">
+                <i class="bi bi-clock-history" aria-hidden="true"></i>
+                <p>No parking sessions match your current filters.</p>
+                <a class="btn btn-primary" href="{% url 'parking:session_create' %}">Park a car</a>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

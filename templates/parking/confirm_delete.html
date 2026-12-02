@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Confirm delete{% endblock %}
+{% block content %}
+<div class="form-shell mx-auto">
+    <div class="feature-icon danger-icon mb-3"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></div>
+    <p class="eyebrow mb-2">CONFIRM DELETION</p>
+    <h1 class="h3 fw-bold mb-2">{{ heading }}</h1>
+    <p class="text-secondary mb-4">This action cannot be undone.</p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-danger" type="submit">Confirm delete</button>
+            <a class="btn btn-outline-secondary" href="{% url back_url_name back_pk %}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

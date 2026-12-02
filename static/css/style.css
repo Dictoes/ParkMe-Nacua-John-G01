@@ -358,6 +358,25 @@ a {
     background: #edf1f5;
 }
 
+.timer-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.7rem;
+    border-radius: 999px;
+    color: #0e6079;
+    background: #e8f4f4;
+    font-size: 0.85rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.timer-countdown.timer-expired,
+.timer-pill:has(.timer-expired) {
+    color: #9b1c2c;
+    background: #fbeaea;
+}
+
 .reference-card {
     overflow: hidden;
     border: 1px solid var(--parkme-line);
