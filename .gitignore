@@ -14,3 +14,6 @@ media/*
 htmlcov/
 .pytest_cache/
 .DS_Store
+
+# Local AI agent & QA documentation
+agents/

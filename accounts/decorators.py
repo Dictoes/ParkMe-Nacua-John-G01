@@ -7,11 +7,15 @@ from django.shortcuts import redirect
 
 
 def role_required(role):
+    return roles_required(role)
+
+
+def roles_required(*roles):
     def decorator(view_func):
         @wraps(view_func)
         @login_required
         def wrapped(request, *args, **kwargs):
-            if request.user.role != role:
+            if request.user.role not in roles:
                 messages.error(request, "You do not have permission to view that page.")
                 return dashboard_for_user(request.user)
             return view_func(request, *args, **kwargs)
