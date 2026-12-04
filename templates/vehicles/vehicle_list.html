@@ -1,44 +1,67 @@
 {% extends "base.html" %}
 {% block title %}My vehicles{% endblock %}
+{% block topbar_title %}My vehicles{% endblock %}
 {% block content %}
-<div class="content-shell">
-    <section class="page-heading">
-        <div>
-            <p class="eyebrow mb-2">YOUR VEHICLES</p>
-            <h1 class="h2 fw-bold mb-1">My vehicles</h1>
-            <p class="text-secondary mb-0">Vehicles registered to your account.</p>
-        </div>
-        <a class="btn btn-primary" href="{% url 'vehicles:add' %}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add vehicle</a>
-    </section>
-    <section class="surface-card p-3 p-md-4">
-        {% if vehicles %}
-            <div class="table-responsive">
-                <table class="table align-middle mb-0">
-                    <thead><tr><th>Plate number</th><th>Brand / model</th><th>Color</th><th>Actions</th></tr></thead>
-                    <tbody>
-                        {% for vehicle in vehicles %}
-                            <tr>
-                                <td class="fw-semibold">{{ vehicle.plate_number }}</td>
-                                <td>{{ vehicle.brand_model|default:"—" }}</td>
-                                <td>{{ vehicle.color|default:"—" }}</td>
-                                <td>
-                                    <div class="d-flex flex-wrap gap-2">
-                                        <a class="btn btn-sm btn-outline-primary" href="{% url 'vehicles:edit' vehicle.pk %}">Edit</a>
-                                        <a class="btn btn-sm btn-outline-danger" href="{% url 'vehicles:delete' vehicle.pk %}">Delete</a>
-                                    </div>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        {% else %}
-            <div class="empty-state">
-                <i class="bi bi-car-front" aria-hidden="true"></i>
-                <p>You have not added a vehicle yet.</p>
-                <a class="btn btn-primary" href="{% url 'vehicles:add' %}">Add your first vehicle</a>
-            </div>
-        {% endif %}
-    </section>
+<div class="page-header">
+    <div>
+        <h1 class="page-title">My vehicles</h1>
+        <p class="page-subtitle">Vehicles registered to your ParkMe account.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-primary" href="{% url 'vehicles:add' %}">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>Add vehicle
+        </a>
+    </div>
 </div>
+
+<section class="panel">
+    {% if vehicles %}
+        <div class="table-responsive">
+            <table class="table-pm">
+                <thead>
+                    <tr>
+                        <th>Plate number</th>
+                        <th>Brand / model</th>
+                        <th>Color</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for vehicle in vehicles %}
+                        <tr>
+                            <td><span class="plate">{{ vehicle.plate_number }}</span></td>
+                            <td class="cell-primary">{{ vehicle.brand_model|default:"—" }}</td>
+                            <td>
+                                {% if vehicle.color %}
+                                    <span class="tag">{{ vehicle.color }}</span>
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="row-actions">
+                                    <a class="btn-icon" href="{% url 'vehicles:edit' vehicle.pk %}" title="Edit {{ vehicle.plate_number }}" aria-label="Edit {{ vehicle.plate_number }}">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                                    </a>
+                                    <a class="btn-icon is-danger" href="{% url 'vehicles:delete' vehicle.pk %}" title="Delete {{ vehicle.plate_number }}" aria-label="Delete {{ vehicle.plate_number }}">
+                                        <i class="bi bi-trash" aria-hidden="true"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty">
+            <span class="empty-icon"><i class="bi bi-car-front" aria-hidden="true"></i></span>
+            <h3>No vehicles added yet</h3>
+            <p>Add your vehicle plate number to start logging parking sessions, photos, and timers.</p>
+            <a class="btn btn-primary" href="{% url 'vehicles:add' %}">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i>Add your first vehicle
+            </a>
+        </div>
+    {% endif %}
+</section>
 {% endblock %}

@@ -1,24 +1,31 @@
 {% extends "base.html" %}
 {% block title %}Parking locations{% endblock %}
+{% block topbar_title %}Locations{% endblock %}
 {% block content %}
-<div class="content-shell">
-    <section class="page-heading">
-        <div>
-            <p class="eyebrow mb-2">PARKING LOCATIONS</p>
-            <h1 class="h2 fw-bold mb-1">Locations</h1>
-            <p class="text-secondary mb-0">Specific floor, zone, and stall records across parking facilities.</p>
-        </div>
-        <a class="btn btn-primary" href="{% url 'parking:location_create' %}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add location</a>
-    </section>
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Parking locations</h1>
+        <p class="page-subtitle">Saved floor, zone, and stall definitions across facilities.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-primary" href="{% url 'parking:location_create' %}">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>Add location
+        </a>
+    </div>
+</div>
 
-    <section class="surface-card p-3 p-md-4 mb-4">
-        <form method="get" class="row g-2 align-items-end">
-            <div class="col-md-5">
-                <label class="form-label small fw-semibold" for="locationSearch">Search</label>
-                <input id="locationSearch" class="form-control" type="search" name="q" value="{{ query }}" placeholder="Facility, floor, zone, or stall...">
+<section class="panel mb-4">
+    <div class="panel-body">
+        <form method="get" class="filter-bar">
+            <div>
+                <label class="form-label" for="locationSearch">Search</label>
+                <div class="search-input">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <input id="locationSearch" class="form-control" type="search" name="q" value="{{ query }}" placeholder="Facility, floor, zone, stall...">
+                </div>
             </div>
-            <div class="col-md-4">
-                <label class="form-label small fw-semibold" for="facilityFilter">Facility</label>
+            <div>
+                <label class="form-label" for="facilityFilter">Facility</label>
                 <select id="facilityFilter" class="form-select" name="facility">
                     <option value="">All facilities</option>
                     {% for f in facilities %}
@@ -26,57 +33,66 @@
                     {% endfor %}
                 </select>
             </div>
-            <div class="col-md-3 d-flex gap-2">
+            <div class="d-flex gap-2">
                 <button class="btn btn-primary flex-fill" type="submit">Filter</button>
                 {% if query or selected_facility %}
                     <a class="btn btn-outline-secondary" href="{% url 'parking:location_list' %}">Reset</a>
                 {% endif %}
             </div>
         </form>
-    </section>
+    </div>
+</section>
 
-    <section class="surface-card p-3 p-md-4">
-        {% if page_obj.object_list %}
-            <div class="table-responsive">
-                <table class="table align-middle mb-0">
-                    <thead>
+<section class="panel">
+    {% if page_obj.object_list %}
+        <div class="table-responsive">
+            <table class="table-pm">
+                <thead>
+                    <tr>
+                        <th>Facility</th>
+                        <th>Floor / level</th>
+                        <th>Zone</th>
+                        <th>Stall</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for location in page_obj.object_list %}
                         <tr>
-                            <th>Facility</th>
-                            <th>Floor / level</th>
-                            <th>Zone</th>
-                            <th>Stall</th>
-                            <th>Actions</th>
+                            <td class="cell-primary">
+                                <a class="cell-link" href="{% url 'parking:facility_detail' location.facility_id %}">{{ location.facility.name }}</a>
+                            </td>
+                            <td>{{ location.floor_level }}</td>
+                            <td>{{ location.zone }}</td>
+                            <td><span class="tag">{{ location.stall_number }}</span></td>
+                            <td>
+                                <div class="row-actions">
+                                    <a class="btn-icon" href="{% url 'parking:location_detail' location.pk %}" title="View location" aria-label="View location">
+                                        <i class="bi bi-eye" aria-hidden="true"></i>
+                                    </a>
+                                    <a class="btn-icon" href="{% url 'parking:location_update' location.pk %}" title="Edit location" aria-label="Edit location">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                                    </a>
+                                    <a class="btn-icon is-danger" href="{% url 'parking:location_delete' location.pk %}" title="Delete location" aria-label="Delete location">
+                                        <i class="bi bi-trash" aria-hidden="true"></i>
+                                    </a>
+                                </div>
+                            </td>
                         </tr>
-                    </thead>
-                    <tbody>
-                        {% for location in page_obj.object_list %}
-                            <tr>
-                                <td class="fw-semibold">
-                                    <a class="text-decoration-none" href="{% url 'parking:facility_detail' location.facility_id %}">{{ location.facility.name }}</a>
-                                </td>
-                                <td>{{ location.floor_level }}</td>
-                                <td>{{ location.zone }}</td>
-                                <td>{{ location.stall_number }}</td>
-                                <td>
-                                    <div class="d-flex flex-wrap gap-2">
-                                        <a class="btn btn-sm btn-outline-primary" href="{% url 'parking:location_detail' location.pk %}">View</a>
-                                        <a class="btn btn-sm btn-outline-secondary" href="{% url 'parking:location_update' location.pk %}">Edit</a>
-                                        <a class="btn btn-sm btn-outline-danger" href="{% url 'parking:location_delete' location.pk %}">Delete</a>
-                                    </div>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-            {% include "parking/_pagination.html" %}
-        {% else %}
-            <div class="empty-state">
-                <i class="bi bi-geo-alt" aria-hidden="true"></i>
-                <p>No parking locations recorded yet.</p>
-                <a class="btn btn-primary" href="{% url 'parking:location_create' %}">Add first location</a>
-            </div>
-        {% endif %}
-    </section>
-</div>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "parking/_pagination.html" %}
+    {% else %}
+        <div class="empty">
+            <span class="empty-icon"><i class="bi bi-geo-alt" aria-hidden="true"></i></span>
+            <h3>No parking locations found</h3>
+            <p>Add a specific floor, zone, and stall or reset your search filters.</p>
+            <a class="btn btn-primary" href="{% url 'parking:location_create' %}">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i>Add first location
+            </a>
+        </div>
+    {% endif %}
+</section>
 {% endblock %}

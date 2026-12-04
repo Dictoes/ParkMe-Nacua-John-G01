@@ -1,16 +1,192 @@
 {% extends "base.html" %}
-{% block title %}ParkMe accounts{% endblock %}
+{% block title %}Park, Snap and Return{% endblock %}
+{% block topbar_title %}Home{% endblock %}
 {% block content %}
-<section class="hero-panel p-4 p-md-5 rounded-4">
-    <div class="mx-auto text-center" style="max-width: 46rem">
-        <p class="eyebrow mb-2">PARKME ACCOUNTS</p>
-        <h1 class="display-5 fw-bold mb-3">Your account, all in one place.</h1>
-        <p class="lead text-secondary mb-4">Create and manage your ParkMe profile with secure sign-in and role-based account access.</p>
-        {% if user.is_authenticated %}
-            <a class="btn btn-primary btn-lg" href="{% url 'accounts:dashboard' %}">Go to your dashboard</a>
-        {% else %}
-            <a class="btn btn-primary btn-lg me-2 mb-2" href="{% url 'accounts:register' %}">Create an account</a>
-            <a class="btn btn-outline-secondary btn-lg mb-2" href="{% url 'accounts:login' %}">Log in</a>
+<section class="hero">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <p class="overline">ParkMe · Parking Logbook</p>
+                <h1>Never forget where you parked.</h1>
+                <p class="hero-lead">
+                    Save your facility, floor, zone, and stall in seconds. Snap a photo of nearby landmarks, set an expiration timer, and walk straight back to your car.
+                </p>
+                <div class="hero-actions">
+                    {% if user.is_authenticated %}
+                        <a class="btn btn-primary btn-lg" href="{% url 'accounts:dashboard' %}">
+                            <i class="bi bi-grid" aria-hidden="true"></i>Open dashboard
+                        </a>
+                        {% if user.role != "ADMINISTRATOR" %}
+                            <a class="btn btn-outline-secondary btn-lg" href="{% url 'parking:session_create' %}">
+                                <i class="bi bi-camera" aria-hidden="true"></i>Park car now
+                            </a>
+                        {% endif %}
+                    {% else %}
+                        <a class="btn btn-primary btn-lg" href="{% url 'accounts:register' %}">
+                            <i class="bi bi-person-plus" aria-hidden="true"></i>Create free account
+                        </a>
+                        <a class="btn btn-outline-secondary btn-lg" href="{% url 'accounts:login' %}">
+                            <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>Log in
+                        </a>
+                    {% endif %}
+                </div>
+                <div class="hero-note">
+                    <span><i class="bi bi-check-circle" aria-hidden="true"></i>Private per-driver records</span>
+                    <span><i class="bi bi-check-circle" aria-hidden="true"></i>Works on mobile camera &amp; desktop</span>
+                    <span><i class="bi bi-check-circle" aria-hidden="true"></i>Live countdown timer</span>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="preview-card" aria-hidden="true">
+                    <div class="spot-head">
+                        <div class="spot-facility">
+                            <span class="facility-icon"><i class="bi bi-building"></i></span>
+                            <div>
+                                <strong>Ayala Center Cebu</strong>
+                                <small>Mall · Active session</small>
+                            </div>
+                        </div>
+                        <span class="plate">ABC-104</span>
+                    </div>
+                    <div class="spot-grid">
+                        <div>
+                            <span>Floor</span>
+                            <strong>B2</strong>
+                        </div>
+                        <div>
+                            <span>Zone</span>
+                            <strong>Blue</strong>
+                        </div>
+                        <div>
+                            <span>Stall</span>
+                            <strong>B-18</strong>
+                        </div>
+                    </div>
+                    <div class="preview-photo">
+                        <div class="text-center">
+                            <i class="bi bi-camera"></i>
+                            <span>Pillar B2 · Near Cinema Elevator</span>
+                        </div>
+                    </div>
+                    <div class="spot-foot">
+                        <span class="timer-pill"><i class="bi bi-stopwatch"></i>01:42:15</span>
+                        <span class="badge-status is-active">Active</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section section-alt">
+    <div class="container">
+        <div class="section-head">
+            <p class="overline">How it works</p>
+            <h2>Three steps from parking to returning.</h2>
+            <p>Designed to be fast when you are stepping out of the car and clear when you are heading back.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <article class="step-card">
+                    <div class="step-num"><i class="bi bi-geo-alt" aria-hidden="true"></i></div>
+                    <h3>1. Park &amp; log your spot</h3>
+                    <p>Pick your registered vehicle and save the facility, floor or level, zone color, and stall number.</p>
+                </article>
+            </div>
+            <div class="col-md-4">
+                <article class="step-card">
+                    <div class="step-num"><i class="bi bi-camera" aria-hidden="true"></i></div>
+                    <h3>2. Snap a landmark photo</h3>
+                    <p>Attach a quick photo of your parked car, nearby pillar, or exit sign plus a short note and timer.</p>
+                </article>
+            </div>
+            <div class="col-md-4">
+                <article class="step-card">
+                    <div class="step-num"><i class="bi bi-arrow-return-left" aria-hidden="true"></i></div>
+                    <h3>3. Return with confidence</h3>
+                    <p>Check your active session card, view your photo and spot details, and mark the session completed.</p>
+                </article>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-head">
+            <p class="overline">Capabilities</p>
+            <h2>Built for everyday parking.</h2>
+            <p>Every tool you need to organize vehicles, spots, photos, timers, and parking history.</p>
+        </div>
+        <div class="row g-3">
+            <div class="col-md-6 col-lg-4">
+                <article class="feature">
+                    <i class="bi bi-car-front" aria-hidden="true"></i>
+                    <div>
+                        <h3>Vehicle garage</h3>
+                        <p>Store multiple plate numbers, brand/models, and colors with automatic plate normalization.</p>
+                    </div>
+                </article>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <article class="feature">
+                    <i class="bi bi-building" aria-hidden="true"></i>
+                    <div>
+                        <h3>Facilities &amp; spots</h3>
+                        <p>Reuse saved malls, schools, offices, and parking buildings or enter a new spot inline.</p>
+                    </div>
+                </article>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <article class="feature">
+                    <i class="bi bi-images" aria-hidden="true"></i>
+                    <div>
+                        <h3>Private photo references</h3>
+                        <p>Uploaded photos are isolated per account so only the session owner can open them.</p>
+                    </div>
+                </article>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <article class="feature">
+                    <i class="bi bi-stopwatch" aria-hidden="true"></i>
+                    <div>
+                        <h3>Live parking timer</h3>
+                        <p>Set an expected expiration time with one-click duration presets and a live countdown.</p>
+                    </div>
+                </article>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <article class="feature">
+                    <i class="bi bi-funnel" aria-hidden="true"></i>
+                    <div>
+                        <h3>Search &amp; filters</h3>
+                        <p>Filter parking history by vehicle, facility, floor, zone, date range, or session status.</p>
+                    </div>
+                </article>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <article class="feature">
+                    <i class="bi bi-bar-chart" aria-hidden="true"></i>
+                    <div>
+                        <h3>Summary reports &amp; CSV</h3>
+                        <p>Review sessions per vehicle, facility, and month, or export your filtered log to CSV.</p>
+                    </div>
+                </article>
+            </div>
+        </div>
+
+        {% if not user.is_authenticated %}
+            <div class="cta-band mt-5">
+                <div>
+                    <h2>Ready for your next trip?</h2>
+                    <p>Create your ParkMe driver account in under a minute.</p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-primary" href="{% url 'accounts:register' %}">Create account</a>
+                    <a class="btn btn-light" href="{% url 'accounts:login' %}">Log in</a>
+                </div>
+            </div>
         {% endif %}
     </div>
 </section>

@@ -1,34 +1,52 @@
 {% extends "base.html" %}
 {% block title %}{{ location }}{% endblock %}
+{% block topbar_title %}{{ location.facility.name }}{% endblock %}
+{% block page_class %}page-narrow{% endblock %}
 {% block content %}
-<div class="content-shell">
-    <section class="page-heading">
-        <div>
-            <p class="eyebrow mb-2">PARKING LOCATION</p>
-            <h1 class="h2 fw-bold mb-1">{{ location.facility.name }}</h1>
-            <p class="text-secondary mb-0">Floor {{ location.floor_level }} · Zone {{ location.zone }} · Stall {{ location.stall_number }}</p>
-        </div>
-        <div class="d-flex flex-wrap gap-2">
-            <a class="btn btn-outline-primary" href="{% url 'parking:location_update' location.pk %}">Edit</a>
-            <a class="btn btn-outline-danger" href="{% url 'parking:location_delete' location.pk %}">Delete</a>
-        </div>
-    </section>
-
-    <section class="surface-card p-4 mb-4">
-        <dl class="row mb-0">
-            <dt class="col-sm-3 py-2">Facility</dt>
-            <dd class="col-sm-9 py-2"><a href="{% url 'parking:facility_detail' location.facility_id %}">{{ location.facility.name }}</a> ({{ location.facility.get_facility_type_display }})</dd>
-            <dt class="col-sm-3 py-2">Floor / level</dt>
-            <dd class="col-sm-9 py-2">{{ location.floor_level }}</dd>
-            <dt class="col-sm-3 py-2">Zone / color</dt>
-            <dd class="col-sm-9 py-2">{{ location.zone }}</dd>
-            <dt class="col-sm-3 py-2">Stall number</dt>
-            <dd class="col-sm-9 py-2">{{ location.stall_number }}</dd>
-            <dt class="col-sm-3 py-2">Session usage</dt>
-            <dd class="col-sm-9 py-2">{% if in_use %}Used by one or more parking sessions (deletion protected).{% else %}Not referenced by any parking session yet.{% endif %}</dd>
-        </dl>
-    </section>
-
-    <a class="btn btn-outline-secondary" href="{% url 'parking:location_list' %}">Back to locations</a>
+<div class="page-header">
+    <div>
+        <a class="back-link" href="{% url 'parking:location_list' %}">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>Back to locations
+        </a>
+        <h1 class="page-title">{{ location.facility.name }}</h1>
+        <p class="page-subtitle">{{ location.facility.get_facility_type_display }}</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline-secondary" href="{% url 'parking:location_update' location.pk %}">
+            <i class="bi bi-pencil" aria-hidden="true"></i>Edit
+        </a>
+        <a class="btn btn-soft-danger" href="{% url 'parking:location_delete' location.pk %}">
+            <i class="bi bi-trash" aria-hidden="true"></i>Delete
+        </a>
+    </div>
 </div>
+
+<section class="panel mb-4">
+    <div class="panel-body">
+        <div class="spot-grid is-large mb-4">
+            <div>
+                <span>Floor / level</span>
+                <strong>{{ location.floor_level }}</strong>
+            </div>
+            <div>
+                <span>Zone / color</span>
+                <strong>{{ location.zone }}</strong>
+            </div>
+            <div>
+                <span>Stall</span>
+                <strong>{{ location.stall_number }}</strong>
+            </div>
+        </div>
+        <dl class="detail-list">
+            <div class="detail-row">
+                <dt>Facility</dt>
+                <dd><a href="{% url 'parking:facility_detail' location.facility_id %}">{{ location.facility.name }}</a></dd>
+            </div>
+            <div class="detail-row">
+                <dt>Deletion guard</dt>
+                <dd>{% if in_use %}In use by one or more parking sessions (deletion protected).{% else %}Not referenced by any parking session yet.{% endif %}</dd>
+            </div>
+        </dl>
+    </div>
+</section>
 {% endblock %}

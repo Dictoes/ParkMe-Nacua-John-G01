@@ -1,25 +1,49 @@
 {% extends "base.html" %}
 {% block title %}{% if vehicle %}Edit vehicle{% else %}Add vehicle{% endif %}{% endblock %}
+{% block topbar_title %}{% if vehicle %}Edit vehicle{% else %}Add vehicle{% endif %}{% endblock %}
+{% block page_class %}page-narrow{% endblock %}
 {% block content %}
-<div class="form-shell mx-auto">
-    <p class="eyebrow mb-2">YOUR VEHICLES</p>
-    <h1 class="h2 fw-bold">{% if vehicle %}Edit vehicle{% else %}Add a vehicle{% endif %}</h1>
-    <p class="text-secondary mb-4">{% if vehicle %}Update the details for {{ vehicle.plate_number }}.{% else %}Save your vehicle details to your account.{% endif %}</p>
+<div class="page-header">
+    <div>
+        <a class="back-link" href="{% url 'vehicles:list' %}">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>Back to my vehicles
+        </a>
+        <h1 class="page-title">{% if vehicle %}Edit vehicle{% else %}Add a vehicle{% endif %}</h1>
+        <p class="page-subtitle">
+            {% if vehicle %}
+                Update details for {{ vehicle.plate_number }}.
+            {% else %}
+                Plate numbers are automatically uppercased and unique to your account.
+            {% endif %}
+        </p>
+    </div>
+</div>
+
+<section class="panel">
     <form method="post" novalidate>
         {% csrf_token %}
-        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
-        {% for field in form %}
-            <div class="mb-3">
-                <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
-                {{ field }}
-                {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
-                {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
-            </div>
-        {% endfor %}
-        <div class="d-flex flex-wrap gap-2 mt-4">
-            <button class="btn btn-primary" type="submit">{% if vehicle %}Save changes{% else %}Add vehicle{% endif %}</button>
+        <div class="panel-body">
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger mb-3" role="alert">
+                    <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+                    <div>{{ form.non_field_errors }}</div>
+                </div>
+            {% endif %}
+            {% for field in form %}
+                <div class="field{% if field.errors %} has-error{% endif %}">
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                    {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+            {% endfor %}
+        </div>
+        <div class="panel-footer">
             <a class="btn btn-outline-secondary" href="{% url 'vehicles:list' %}">Cancel</a>
+            <button class="btn btn-primary" type="submit">
+                <i class="bi bi-check2" aria-hidden="true"></i>{% if vehicle %}Save changes{% else %}Add vehicle{% endif %}
+            </button>
         </div>
     </form>
-</div>
+</section>
 {% endblock %}

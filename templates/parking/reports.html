@@ -1,140 +1,166 @@
 {% extends "base.html" %}
 {% block title %}Parking reports{% endblock %}
+{% block topbar_title %}Reports{% endblock %}
 {% block content %}
-<div class="content-shell">
-    <section class="page-heading">
-        <div>
-            <p class="eyebrow mb-2">PARKING REPORTS</p>
-            <h1 class="h2 fw-bold mb-1">Parking summary</h1>
-            <p class="text-secondary mb-0">Sessions grouped by vehicle, facility, and month.</p>
-        </div>
-        <a class="btn btn-outline-primary" href="{% url 'parking:report_csv' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">
-            <i class="bi bi-download me-1" aria-hidden="true"></i>Export CSV
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Parking reports</h1>
+        <p class="page-subtitle">Session breakdown across your vehicles, facilities, and months.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline-secondary" href="{% url 'parking:report_csv' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">
+            <i class="bi bi-download" aria-hidden="true"></i>Export CSV
         </a>
-    </section>
+    </div>
+</div>
 
-    <section class="surface-card p-3 p-md-4 mb-4">
-        <form method="get" class="row g-3 align-items-end">
-            <div class="col-sm-6 col-md-3">
-                <label class="form-label small fw-semibold" for="{{ filter_form.vehicle.id_for_label }}">{{ filter_form.vehicle.label }}</label>
+<section class="panel mb-4">
+    <div class="panel-body">
+        <form method="get" class="filter-bar">
+            <div>
+                <label class="form-label" for="{{ filter_form.vehicle.id_for_label }}">{{ filter_form.vehicle.label }}</label>
                 {{ filter_form.vehicle }}
             </div>
-            <div class="col-sm-6 col-md-3">
-                <label class="form-label small fw-semibold" for="{{ filter_form.facility.id_for_label }}">{{ filter_form.facility.label }}</label>
+            <div>
+                <label class="form-label" for="{{ filter_form.facility.id_for_label }}">{{ filter_form.facility.label }}</label>
                 {{ filter_form.facility }}
             </div>
-            <div class="col-sm-6 col-md-2">
-                <label class="form-label small fw-semibold" for="{{ filter_form.date_from.id_for_label }}">{{ filter_form.date_from.label }}</label>
+            <div>
+                <label class="form-label" for="{{ filter_form.date_from.id_for_label }}">{{ filter_form.date_from.label }}</label>
                 {{ filter_form.date_from }}
             </div>
-            <div class="col-sm-6 col-md-2">
-                <label class="form-label small fw-semibold" for="{{ filter_form.date_to.id_for_label }}">{{ filter_form.date_to.label }}</label>
+            <div>
+                <label class="form-label" for="{{ filter_form.date_to.id_for_label }}">{{ filter_form.date_to.label }}</label>
                 {{ filter_form.date_to }}
                 {% for error in filter_form.date_to.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
             </div>
-            <div class="col-md-2 d-flex gap-2">
-                <button class="btn btn-primary flex-fill" type="submit">Filter</button>
+            <div class="d-flex gap-2">
+                <button class="btn btn-primary flex-fill" type="submit">Apply</button>
                 <a class="btn btn-outline-secondary" href="{% url 'parking:reports' %}">Reset</a>
             </div>
         </form>
-    </section>
+    </div>
+</section>
 
-    <div class="row g-3 mb-4">
-        <div class="col-6 col-lg-3">
-            <article class="stat-card p-3 p-md-4 rounded-4 h-100">
-                <p class="small text-secondary mb-1">Total sessions</p>
-                <p class="display-6 fw-bold mb-0">{{ total_sessions }}</p>
-            </article>
-        </div>
-        <div class="col-6 col-lg-3">
-            <article class="stat-card p-3 p-md-4 rounded-4 h-100">
-                <p class="small text-secondary mb-1">Active now</p>
-                <p class="display-6 fw-bold mb-0">{{ active_sessions }}</p>
-            </article>
-        </div>
-        <div class="col-6 col-lg-3">
-            <article class="stat-card p-3 p-md-4 rounded-4 h-100">
-                <p class="small text-secondary mb-1">Vehicles used</p>
-                <p class="display-6 fw-bold mb-0">{{ vehicles_used }}</p>
-            </article>
-        </div>
-        <div class="col-6 col-lg-3">
-            <article class="stat-card p-3 p-md-4 rounded-4 h-100">
-                <p class="small text-secondary mb-1">Facilities visited</p>
-                <p class="display-6 fw-bold mb-0">{{ facilities_visited }}</p>
-            </article>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="stat">
+            <span class="stat-icon"><i class="bi bi-clock-history" aria-hidden="true"></i></span>
+            <div>
+                <p class="stat-label">Total sessions</p>
+                <p class="stat-value">{{ total_sessions }}</p>
+            </div>
         </div>
     </div>
-
-    <div class="row g-4">
-        <div class="col-lg-6">
-            <section class="surface-card p-4 h-100">
-                <h2 class="h5 mb-3">Sessions per vehicle</h2>
-                {% if per_vehicle %}
-                    <div class="table-responsive">
-                        <table class="table align-middle mb-0">
-                            <thead><tr><th>Vehicle</th><th class="text-end">Sessions</th></tr></thead>
-                            <tbody>
-                                {% for row in per_vehicle %}
-                                    <tr>
-                                        <td class="fw-semibold">{{ row.vehicle__plate_number }}{% if row.vehicle__brand_model %} · <span class="fw-normal text-secondary">{{ row.vehicle__brand_model }}</span>{% endif %}</td>
-                                        <td class="text-end fw-bold">{{ row.session_count }}</td>
-                                    </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-                {% else %}
-                    <p class="text-secondary mb-0">No parking sessions recorded yet.</p>
-                {% endif %}
-            </section>
+    <div class="col-6 col-lg-3">
+        <div class="stat">
+            <span class="stat-icon is-success"><i class="bi bi-p-circle" aria-hidden="true"></i></span>
+            <div>
+                <p class="stat-label">Active now</p>
+                <p class="stat-value">{{ active_sessions }}</p>
+            </div>
         </div>
-
-        <div class="col-lg-6">
-            <section class="surface-card p-4 h-100">
-                <h2 class="h5 mb-3">Sessions per facility</h2>
-                {% if per_facility %}
-                    <div class="table-responsive">
-                        <table class="table align-middle mb-0">
-                            <thead><tr><th>Facility</th><th class="text-end">Sessions</th></tr></thead>
-                            <tbody>
-                                {% for row in per_facility %}
-                                    <tr>
-                                        <td class="fw-semibold">{{ row.location__facility__name }}</td>
-                                        <td class="text-end fw-bold">{{ row.session_count }}</td>
-                                    </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-                {% else %}
-                    <p class="text-secondary mb-0">No facilities visited yet.</p>
-                {% endif %}
-            </section>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat">
+            <span class="stat-icon is-neutral"><i class="bi bi-car-front" aria-hidden="true"></i></span>
+            <div>
+                <p class="stat-label">Vehicles used</p>
+                <p class="stat-value">{{ vehicles_used }}</p>
+            </div>
         </div>
-
-        <div class="col-12">
-            <section class="surface-card p-4">
-                <h2 class="h5 mb-3">Sessions per month</h2>
-                {% if per_month %}
-                    <div class="table-responsive">
-                        <table class="table align-middle mb-0">
-                            <thead><tr><th>Month</th><th class="text-end">Sessions</th></tr></thead>
-                            <tbody>
-                                {% for row in per_month %}
-                                    <tr>
-                                        <td class="fw-semibold">{{ row.month|date:"F Y" }}</td>
-                                        <td class="text-end fw-bold">{{ row.session_count }}</td>
-                                    </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-                {% else %}
-                    <p class="text-secondary mb-0">No monthly session data yet.</p>
-                {% endif %}
-            </section>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat">
+            <span class="stat-icon is-warning"><i class="bi bi-building" aria-hidden="true"></i></span>
+            <div>
+                <p class="stat-label">Facilities visited</p>
+                <p class="stat-value">{{ facilities_visited }}</p>
+            </div>
         </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <section class="panel h-100">
+            <div class="panel-header">
+                <div>
+                    <h2 class="section-title">Sessions per vehicle</h2>
+                    <p>Distribution across your registered plates.</p>
+                </div>
+            </div>
+            {% if per_vehicle %}
+                {% for row in per_vehicle %}
+                    <div class="bar-row">
+                        <div class="bar-row-head">
+                            <span>
+                                <span class="plate me-2">{{ row.vehicle__plate_number }}</span>
+                                {% if row.vehicle__brand_model %}<span class="text-muted small">{{ row.vehicle__brand_model }}</span>{% endif %}
+                            </span>
+                            <strong>{{ row.session_count }}</strong>
+                        </div>
+                        <div class="bar-track">
+                            <div class="bar-fill" style="width: {% widthratio row.session_count total_sessions 100 %}%;"></div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="panel-body text-muted">No parking sessions recorded yet.</div>
+            {% endif %}
+        </section>
+    </div>
+
+    <div class="col-lg-6">
+        <section class="panel h-100">
+            <div class="panel-header">
+                <div>
+                    <h2 class="section-title">Sessions per facility</h2>
+                    <p>Most frequently visited locations.</p>
+                </div>
+            </div>
+            {% if per_facility %}
+                {% for row in per_facility %}
+                    <div class="bar-row">
+                        <div class="bar-row-head">
+                            <span class="fw-medium">{{ row.location__facility__name }}</span>
+                            <strong>{{ row.session_count }}</strong>
+                        </div>
+                        <div class="bar-track">
+                            <div class="bar-fill" style="width: {% widthratio row.session_count total_sessions 100 %}%;"></div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="panel-body text-muted">No facilities visited yet.</div>
+            {% endif %}
+        </section>
+    </div>
+
+    <div class="col-12">
+        <section class="panel">
+            <div class="panel-header">
+                <div>
+                    <h2 class="section-title">Sessions per month</h2>
+                    <p>Monthly parking activity over time.</p>
+                </div>
+            </div>
+            {% if per_month %}
+                {% for row in per_month %}
+                    <div class="bar-row">
+                        <div class="bar-row-head">
+                            <span class="fw-medium">{{ row.month|date:"F Y" }}</span>
+                            <strong>{{ row.session_count }}</strong>
+                        </div>
+                        <div class="bar-track">
+                            <div class="bar-fill" style="width: {% widthratio row.session_count total_sessions 100 %}%;"></div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="panel-body text-muted">No monthly session data yet.</div>
+            {% endif %}
+        </section>
     </div>
 </div>
 {% endblock %}
