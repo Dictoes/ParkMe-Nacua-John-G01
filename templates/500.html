@@ -1,10 +1,16 @@
 {% extends "base.html" %}
 {% block title %}Server error{% endblock %}
+{% block topbar_title %}Server error{% endblock %}
 {% block content %}
-<div class="form-shell mx-auto text-center">
-    <p class="eyebrow mb-2">500 ERROR</p>
-    <h1 class="h2 fw-bold">Something went wrong</h1>
-    <p class="text-secondary">ParkMe could not complete your request. Please try again.</p>
-    <a class="btn btn-primary" href="{% url 'home' %}">Return home</a>
+<div class="status-card">
+    <div class="status-icon is-danger"><i class="bi bi-exclamation-octagon" aria-hidden="true"></i></div>
+    <p class="status-code">500</p>
+    <h1>Something went wrong</h1>
+    <p>ParkMe could not complete your request right now. Please try again in a moment.</p>
+    <div class="status-actions">
+        <a class="btn btn-primary" href="{% if user.is_authenticated %}{% url 'accounts:dashboard' %}{% else %}{% url 'home' %}{% endif %}">
+            <i class="bi bi-house" aria-hidden="true"></i>Return home
+        </a>
+    </div>
 </div>
 {% endblock %}

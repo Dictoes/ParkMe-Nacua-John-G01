@@ -1,28 +1,42 @@
 {% extends "base.html" %}
 {% block title %}Edit profile{% endblock %}
+{% block topbar_title %}Edit profile{% endblock %}
+{% block page_class %}page-narrow{% endblock %}
 {% block content %}
-<div class="form-shell mx-auto">
-    <div class="mb-4">
-        <p class="eyebrow mb-2">YOUR ACCOUNT</p>
-        <h1 class="h2 fw-bold">Edit your profile</h1>
-        <p class="text-secondary">Your username and role cannot be changed here.</p>
+<div class="page-header">
+    <div>
+        <a class="back-link" href="{% url 'accounts:profile' %}">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>Back to profile
+        </a>
+        <h1 class="page-title">Edit your profile</h1>
+        <p class="page-subtitle">Your username and account role cannot be changed here.</p>
     </div>
+</div>
+
+<section class="panel">
     <form method="post" novalidate>
         {% csrf_token %}
-        {% if form.non_field_errors %}
-            <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
-        {% endif %}
-        {% for field in form %}
-            <div class="mb-3">
-                <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
-                {{ field }}
-                {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
-            </div>
-        {% endfor %}
-        <div class="d-flex gap-2 mt-4">
-            <button class="btn btn-primary" type="submit">Save changes</button>
+        <div class="panel-body">
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger mb-3" role="alert">
+                    <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+                    <div>{{ form.non_field_errors }}</div>
+                </div>
+            {% endif %}
+            {% for field in form %}
+                <div class="field{% if field.errors %} has-error{% endif %}">
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+            {% endfor %}
+        </div>
+        <div class="panel-footer">
             <a class="btn btn-outline-secondary" href="{% url 'accounts:profile' %}">Cancel</a>
+            <button class="btn btn-primary" type="submit">
+                <i class="bi bi-check2" aria-hidden="true"></i>Save changes
+            </button>
         </div>
     </form>
-</div>
+</section>
 {% endblock %}

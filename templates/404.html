@@ -1,10 +1,16 @@
 {% extends "base.html" %}
 {% block title %}Page not found{% endblock %}
+{% block topbar_title %}Not found{% endblock %}
 {% block content %}
-<div class="form-shell mx-auto text-center">
-    <p class="eyebrow mb-2">404 ERROR</p>
-    <h1 class="h2 fw-bold">Page not found</h1>
-    <p class="text-secondary">The page or record you requested does not exist, or you do not have access to it.</p>
-    <a class="btn btn-primary" href="{% url 'home' %}">Return home</a>
+<div class="status-card">
+    <div class="status-icon"><i class="bi bi-compass" aria-hidden="true"></i></div>
+    <p class="status-code">404</p>
+    <h1>Page not found</h1>
+    <p>The page or record you requested does not exist, or you do not have access to it.</p>
+    <div class="status-actions">
+        <a class="btn btn-primary" href="{% if user.is_authenticated %}{% url 'accounts:dashboard' %}{% else %}{% url 'home' %}{% endif %}">
+            <i class="bi bi-house" aria-hidden="true"></i>Return home
+        </a>
+    </div>
 </div>
 {% endblock %}

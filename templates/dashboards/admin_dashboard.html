@@ -1,53 +1,109 @@
 {% extends "base.html" %}
 {% block title %}Administrator dashboard{% endblock %}
+{% block topbar_title %}Administrator dashboard{% endblock %}
 {% block content %}
-<div class="content-shell">
-    <p class="eyebrow mb-2">SYSTEM ADMINISTRATION</p>
-    <h1 class="h2 fw-bold">Administrator dashboard</h1>
-    <p class="text-secondary mb-4">Manage ParkMe accounts, parking facilities, and parking locations.</p>
-    <div class="row g-3">
-        <div class="col-sm-6 col-lg-3">
-            <a class="dashboard-stat-link" href="{% url 'admin:accounts_user_changelist' %}">
-                <article class="stat-card p-4 rounded-4 h-100">
-                    <p class="small text-secondary mb-2">Registered drivers</p>
-                    <p class="display-6 fw-bold mb-0">{{ driver_count }}</p>
-                </article>
-            </a>
-        </div>
-        <div class="col-sm-6 col-lg-3">
-            <a class="dashboard-stat-link" href="{% url 'parking:facility_list' %}">
-                <article class="stat-card p-4 rounded-4 h-100">
-                    <p class="small text-secondary mb-2">Parking facilities</p>
-                    <p class="display-6 fw-bold mb-0">{{ facility_count }}</p>
-                </article>
-            </a>
-        </div>
-        <div class="col-sm-6 col-lg-3">
-            <a class="dashboard-stat-link" href="{% url 'parking:location_list' %}">
-                <article class="stat-card p-4 rounded-4 h-100">
-                    <p class="small text-secondary mb-2">Parking locations</p>
-                    <p class="display-6 fw-bold mb-0">{{ location_count }}</p>
-                </article>
-            </a>
-        </div>
-        <div class="col-sm-6 col-lg-3">
-            <a class="dashboard-stat-link" href="{% url 'admin:parking_parkingsession_changelist' %}">
-                <article class="stat-card p-4 rounded-4 h-100">
-                    <p class="small text-secondary mb-2">Total sessions</p>
-                    <p class="display-6 fw-bold mb-0">{{ session_count }}</p>
-                </article>
-            </a>
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Administrator dashboard</h1>
+        <p class="page-subtitle">Oversee registered accounts, shared parking facilities, and parking locations.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline-secondary" href="{% url 'parking:location_create' %}">
+            <i class="bi bi-geo-alt" aria-hidden="true"></i>Add location
+        </a>
+        <a class="btn btn-primary" href="{% url 'parking:facility_create' %}">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>Add facility
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <a class="stat" href="{% url 'admin:accounts_user_changelist' %}">
+            <span class="stat-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+            <div>
+                <p class="stat-label">Registered drivers</p>
+                <p class="stat-value">{{ driver_count }}</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a class="stat" href="{% url 'parking:facility_list' %}">
+            <span class="stat-icon is-warning"><i class="bi bi-building" aria-hidden="true"></i></span>
+            <div>
+                <p class="stat-label">Parking facilities</p>
+                <p class="stat-value">{{ facility_count }}</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a class="stat" href="{% url 'parking:location_list' %}">
+            <span class="stat-icon is-success"><i class="bi bi-geo-alt" aria-hidden="true"></i></span>
+            <div>
+                <p class="stat-label">Parking locations</p>
+                <p class="stat-value">{{ location_count }}</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a class="stat" href="{% url 'admin:parking_parkingsession_changelist' %}">
+            <span class="stat-icon is-neutral"><i class="bi bi-clock-history" aria-hidden="true"></i></span>
+            <div>
+                <p class="stat-label">Total sessions</p>
+                <p class="stat-value">{{ session_count }}</p>
+            </div>
+        </a>
+    </div>
+</div>
+
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <h2 class="section-title">System administration</h2>
+            <p>Manage shared facilities, parking spots, and user accounts.</p>
         </div>
     </div>
-    <section class="surface-card p-4 mt-4">
-        <h2 class="h5">Quick management</h2>
-        <p class="text-secondary mb-3">Review shared facilities and locations, inspect registered accounts, or update your profile.</p>
-        <div class="d-flex flex-wrap gap-2">
-            <a class="btn btn-primary" href="{% url 'parking:facility_list' %}">Manage facilities</a>
-            <a class="btn btn-outline-primary" href="{% url 'parking:location_list' %}">Manage locations</a>
-            <a class="btn btn-outline-secondary" href="{% url 'admin:accounts_user_changelist' %}">Manage accounts</a>
-            <a class="btn btn-outline-secondary" href="{% url 'accounts:edit_profile' %}">Edit your profile</a>
-        </div>
-    </section>
-</div>
+    <ul class="action-list">
+        <li>
+            <a class="action-row" href="{% url 'parking:facility_list' %}">
+                <span class="action-icon"><i class="bi bi-building" aria-hidden="true"></i></span>
+                <span class="action-text">
+                    <strong>Manage facilities</strong>
+                    <small>Add, rename, or categorize malls, schools, offices, and parking buildings</small>
+                </span>
+                <i class="bi bi-chevron-right" aria-hidden="true"></i>
+            </a>
+        </li>
+        <li>
+            <a class="action-row" href="{% url 'parking:location_list' %}">
+                <span class="action-icon"><i class="bi bi-geo-alt" aria-hidden="true"></i></span>
+                <span class="action-text">
+                    <strong>Manage locations</strong>
+                    <small>Review floor, zone, and stall definitions across all facilities</small>
+                </span>
+                <i class="bi bi-chevron-right" aria-hidden="true"></i>
+            </a>
+        </li>
+        <li>
+            <a class="action-row" href="{% url 'admin:accounts_user_changelist' %}">
+                <span class="action-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+                <span class="action-text">
+                    <strong>Manage accounts</strong>
+                    <small>Inspect registered driver and administrator records in Django Admin</small>
+                </span>
+                <i class="bi bi-chevron-right" aria-hidden="true"></i>
+            </a>
+        </li>
+        <li>
+            <a class="action-row" href="{% url 'accounts:edit_profile' %}">
+                <span class="action-icon"><i class="bi bi-person" aria-hidden="true"></i></span>
+                <span class="action-text">
+                    <strong>Edit your profile</strong>
+                    <small>Update your administrator name or email address</small>
+                </span>
+                <i class="bi bi-chevron-right" aria-hidden="true"></i>
+            </a>
+        </li>
+    </ul>
+</section>
 {% endblock %}

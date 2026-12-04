@@ -1,24 +1,46 @@
 {% extends "base.html" %}
 {% block title %}{{ title }}{% endblock %}
+{% block topbar_title %}{{ title }}{% endblock %}
+{% block page_class %}page-narrow{% endblock %}
 {% block content %}
-<div class="form-shell mx-auto">
-    <p class="eyebrow mb-2">PARKING REFERENCE</p>
-    <h1 class="h2 fw-bold mb-1">{{ title }}</h1>
-    <p class="text-secondary mb-4">Add a photo of your parked car or landmark, a short note, or both for {{ session.vehicle.plate_number }}.</p>
+<div class="page-header">
+    <div>
+        <a class="back-link" href="{% url 'parking:session_detail' session.pk %}">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>Back to session
+        </a>
+        <h1 class="page-title">{{ title }}</h1>
+        <p class="page-subtitle">Add a photo, landmark note, or both for {{ session.vehicle.plate_number }}.</p>
+    </div>
+</div>
+
+<section class="panel">
     <form method="post" enctype="multipart/form-data" novalidate>
         {% csrf_token %}
-        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
-        {% for field in form %}
-            <div class="mb-3">
-                <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
-                {{ field }}
-                {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
-            </div>
-        {% endfor %}
-        <div class="d-flex flex-wrap gap-2 mt-4">
-            <button class="btn btn-primary" type="submit">Save reference</button>
+        <div class="panel-body">
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger mb-3" role="alert">
+                    <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+                    <div>{{ form.non_field_errors }}</div>
+                </div>
+            {% endif %}
+            {% for field in form %}
+                <div class="field{% if field.errors %} has-error{% endif %}">
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.name == "photo" %}
+                        <div class="form-text">JPG, PNG, or WEBP up to 5 MB.</div>
+                        <img id="photoPreview" class="photo-preview" alt="Selected photo preview">
+                    {% endif %}
+                    {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+            {% endfor %}
+        </div>
+        <div class="panel-footer">
             <a class="btn btn-outline-secondary" href="{% url 'parking:session_detail' session.pk %}">Cancel</a>
+            <button class="btn btn-primary" type="submit">
+                <i class="bi bi-check2" aria-hidden="true"></i>Save reference
+            </button>
         </div>
     </form>
-</div>
+</section>
 {% endblock %}

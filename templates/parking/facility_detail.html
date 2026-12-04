@@ -1,59 +1,84 @@
 {% extends "base.html" %}
 {% block title %}{{ facility.name }}{% endblock %}
+{% block topbar_title %}{{ facility.name }}{% endblock %}
 {% block content %}
-<div class="content-shell">
-    <section class="page-heading">
-        <div>
-            <p class="eyebrow mb-2">FACILITY DETAILS</p>
-            <h1 class="h2 fw-bold mb-1">{{ facility.name }}</h1>
-            <p class="text-secondary mb-0">{{ facility.get_facility_type_display }} · Added {{ facility.created_at|date:"M d, Y" }}</p>
-        </div>
-        <div class="d-flex flex-wrap gap-2">
-            <a class="btn btn-primary" href="{% url 'parking:location_create' %}?facility={{ facility.pk }}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add spot</a>
-            <a class="btn btn-outline-primary" href="{% url 'parking:facility_update' facility.pk %}">Edit</a>
-            <a class="btn btn-outline-danger" href="{% url 'parking:facility_delete' facility.pk %}">Delete</a>
-        </div>
-    </section>
-
-    <section class="surface-card p-3 p-md-4 mb-4">
-        <h2 class="h5 mb-3">Saved parking spots</h2>
-        {% if locations %}
-            <div class="table-responsive">
-                <table class="table align-middle mb-0">
-                    <thead>
-                        <tr>
-                            <th>Floor / level</th>
-                            <th>Zone</th>
-                            <th>Stall</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for location in locations %}
-                            <tr>
-                                <td class="fw-semibold">{{ location.floor_level }}</td>
-                                <td>{{ location.zone }}</td>
-                                <td>{{ location.stall_number }}</td>
-                                <td>
-                                    <div class="d-flex flex-wrap gap-2">
-                                        <a class="btn btn-sm btn-outline-primary" href="{% url 'parking:location_detail' location.pk %}">View</a>
-                                        <a class="btn btn-sm btn-outline-secondary" href="{% url 'parking:location_update' location.pk %}">Edit</a>
-                                        <a class="btn btn-sm btn-outline-danger" href="{% url 'parking:location_delete' location.pk %}">Delete</a>
-                                    </div>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        {% else %}
-            <div class="empty-state compact">
-                <i class="bi bi-geo-alt" aria-hidden="true"></i>
-                <p>No spots saved for this facility yet.</p>
-            </div>
-        {% endif %}
-    </section>
-
-    <a class="btn btn-outline-secondary" href="{% url 'parking:facility_list' %}">Back to facilities</a>
+<div class="page-header">
+    <div>
+        <a class="back-link" href="{% url 'parking:facility_list' %}">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>Back to facilities
+        </a>
+        <h1 class="page-title">{{ facility.name }}</h1>
+        <p class="page-subtitle">
+            <span class="tag">{{ facility.get_facility_type_display }}</span>
+            <span class="ms-2">Added {{ facility.created_at|date:"M d, Y" }}</span>
+        </p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-outline-secondary" href="{% url 'parking:facility_update' facility.pk %}">
+            <i class="bi bi-pencil" aria-hidden="true"></i>Edit
+        </a>
+        <a class="btn btn-soft-danger" href="{% url 'parking:facility_delete' facility.pk %}">
+            <i class="bi bi-trash" aria-hidden="true"></i>Delete
+        </a>
+        <a class="btn btn-primary" href="{% url 'parking:location_create' %}?facility={{ facility.pk }}">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>Add spot
+        </a>
+    </div>
 </div>
+
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <h2 class="section-title">Saved parking spots</h2>
+            <p>Floor, zone, and stall definitions in this facility.</p>
+        </div>
+    </div>
+    {% if locations %}
+        <div class="table-responsive">
+            <table class="table-pm">
+                <thead>
+                    <tr>
+                        <th>Floor / level</th>
+                        <th>Zone</th>
+                        <th>Stall</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for location in locations %}
+                        <tr>
+                            <td class="cell-primary">
+                                <a class="cell-link" href="{% url 'parking:location_detail' location.pk %}">{{ location.floor_level }}</a>
+                            </td>
+                            <td>{{ location.zone }}</td>
+                            <td><span class="tag">{{ location.stall_number }}</span></td>
+                            <td>
+                                <div class="row-actions">
+                                    <a class="btn-icon" href="{% url 'parking:location_detail' location.pk %}" title="View spot" aria-label="View spot">
+                                        <i class="bi bi-eye" aria-hidden="true"></i>
+                                    </a>
+                                    <a class="btn-icon" href="{% url 'parking:location_update' location.pk %}" title="Edit spot" aria-label="Edit spot">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                                    </a>
+                                    <a class="btn-icon is-danger" href="{% url 'parking:location_delete' location.pk %}" title="Delete spot" aria-label="Delete spot">
+                                        <i class="bi bi-trash" aria-hidden="true"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty empty-compact">
+            <span class="empty-icon"><i class="bi bi-geo-alt" aria-hidden="true"></i></span>
+            <h3>No spots saved yet</h3>
+            <p class="mb-3">Add a floor, zone, and stall for {{ facility.name }}.</p>
+            <a class="btn btn-sm btn-primary" href="{% url 'parking:location_create' %}?facility={{ facility.pk }}">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i>Add first spot
+            </a>
+        </div>
+    {% endif %}
+</section>
 {% endblock %}

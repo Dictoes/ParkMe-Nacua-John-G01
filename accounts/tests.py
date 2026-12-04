@@ -159,7 +159,7 @@ class AuthenticationAndRoleTests(TestCase):
         response = self.client.get(reverse("accounts:driver_dashboard"))
 
         self.assertContains(response, 'id="appSidebar"')
-        self.assertContains(response, "Driver dashboard")
+        self.assertContains(response, "Overview")
         self.assertContains(response, "My profile")
         self.assertContains(response, 'aria-current="page"')
         self.assertNotContains(response, "Manage accounts")
@@ -171,7 +171,7 @@ class AuthenticationAndRoleTests(TestCase):
 
         self.assertContains(response, "Administrator dashboard")
         self.assertContains(response, "Manage accounts")
-        self.assertNotContains(response, "Driver dashboard")
+        self.assertNotContains(response, "Overview")
 
 
 class ProfileTests(TestCase):

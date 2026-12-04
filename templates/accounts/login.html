@@ -1,26 +1,37 @@
 {% extends "base.html" %}
 {% block title %}Log in{% endblock %}
 {% block content %}
-<div class="form-shell mx-auto">
-    <div class="mb-4">
-        <p class="eyebrow mb-2">WELCOME BACK</p>
-        <h1 class="h2 fw-bold">Log in to ParkMe</h1>
-        <p class="text-secondary">Use the username and password for your account.</p>
+<div class="auth-wrap">
+    <div class="auth-card">
+        <div class="brand-mark" aria-hidden="true">P</div>
+        <h1>Log in to ParkMe</h1>
+        <p class="lead-text">Enter your username and password to access your parking logbook.</p>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger mb-3" role="alert">
+                    <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+                    <div>The username or password is incorrect. Please try again.</div>
+                </div>
+            {% endif %}
+
+            {% for field in form %}
+                <div class="field{% if field.errors %} has-error{% endif %}">
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+            {% endfor %}
+
+            <button class="btn btn-primary w-100 mt-2" type="submit">
+                <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>Log in
+            </button>
+        </form>
+
+        <div class="auth-foot">
+            New to ParkMe? <a href="{% url 'accounts:register' %}">Create an account</a>
+        </div>
     </div>
-    <form method="post" novalidate>
-        {% csrf_token %}
-        {% if form.non_field_errors %}
-            <div class="alert alert-danger" role="alert">The username or password is incorrect. Please try again.</div>
-        {% endif %}
-        {% for field in form %}
-            <div class="mb-3">
-                <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
-                {{ field }}
-                {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
-            </div>
-        {% endfor %}
-        <button class="btn btn-primary w-100 mt-2" type="submit">Log in</button>
-    </form>
-    <p class="text-center text-secondary mt-4 mb-0">New to ParkMe? <a href="{% url 'accounts:register' %}">Create an account</a></p>
 </div>
 {% endblock %}

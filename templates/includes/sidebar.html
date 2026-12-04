@@ -1,53 +1,72 @@
-<div class="app-sidebar" id="appSidebar">
-    <div class="sidebar-identity">
-        <span class="sidebar-avatar"><i class="bi bi-person-fill" aria-hidden="true"></i></span>
-        <span class="sidebar-user-copy">
-            <strong>{{ user.get_full_name|default:user.username }}</strong>
-            <small>{{ user.get_role_display }}</small>
-        </span>
+<aside class="sidebar" id="appSidebar" aria-label="Sidebar navigation">
+    <a class="sidebar-brand" href="{% url 'accounts:dashboard' %}">
+        <span class="brand-mark" aria-hidden="true">P</span>
+        <span>ParkMe</span>
+    </a>
+
+    {% if user.role != "ADMINISTRATOR" %}
+        <div class="sidebar-cta">
+            <a class="btn btn-primary" href="{% url 'parking:session_create' %}">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                <span>Park car</span>
+            </a>
+        </div>
+    {% endif %}
+
+    <div class="sidebar-scroll">
+        <p class="sidebar-label">Parking</p>
+        <nav class="sidebar-nav" aria-label="Parking navigation">
+            {% if user.role == "ADMINISTRATOR" %}
+                <a class="sidebar-link{% if request.resolver_match.url_name == 'admin_dashboard' %} active{% endif %}" href="{% url 'accounts:admin_dashboard' %}"{% if request.resolver_match.url_name == 'admin_dashboard' %} aria-current="page"{% endif %}>
+                    <i class="bi bi-grid" aria-hidden="true"></i><span>Administrator dashboard</span>
+                </a>
+                <a class="sidebar-link{% if request.resolver_match.namespace == 'parking' and 'facility' in request.resolver_match.url_name %} active{% endif %}" href="{% url 'parking:facility_list' %}"{% if request.resolver_match.namespace == 'parking' and 'facility' in request.resolver_match.url_name %} aria-current="page"{% endif %}>
+                    <i class="bi bi-building" aria-hidden="true"></i><span>Facilities</span>
+                </a>
+                <a class="sidebar-link{% if request.resolver_match.namespace == 'parking' and 'location' in request.resolver_match.url_name %} active{% endif %}" href="{% url 'parking:location_list' %}"{% if request.resolver_match.namespace == 'parking' and 'location' in request.resolver_match.url_name %} aria-current="page"{% endif %}>
+                    <i class="bi bi-geo-alt" aria-hidden="true"></i><span>Locations</span>
+                </a>
+            {% else %}
+                <a class="sidebar-link{% if request.resolver_match.url_name == 'driver_dashboard' %} active{% endif %}" href="{% url 'accounts:driver_dashboard' %}"{% if request.resolver_match.url_name == 'driver_dashboard' %} aria-current="page"{% endif %}>
+                    <i class="bi bi-grid" aria-hidden="true"></i><span>Overview</span>
+                </a>
+                <a class="sidebar-link{% if request.resolver_match.namespace == 'parking' and request.resolver_match.url_name != 'session_create' and 'facility' not in request.resolver_match.url_name and 'location' not in request.resolver_match.url_name and 'report' not in request.resolver_match.url_name %} active{% endif %}" href="{% url 'parking:session_list' %}"{% if request.resolver_match.namespace == 'parking' and request.resolver_match.url_name != 'session_create' and 'facility' not in request.resolver_match.url_name and 'location' not in request.resolver_match.url_name and 'report' not in request.resolver_match.url_name %} aria-current="page"{% endif %}>
+                    <i class="bi bi-clock-history" aria-hidden="true"></i><span>Parking sessions</span>
+                </a>
+                <a class="sidebar-link{% if request.resolver_match.namespace == 'vehicles' %} active{% endif %}" href="{% url 'vehicles:list' %}"{% if request.resolver_match.namespace == 'vehicles' %} aria-current="page"{% endif %}>
+                    <i class="bi bi-car-front" aria-hidden="true"></i><span>My vehicles</span>
+                </a>
+                <a class="sidebar-link{% if request.resolver_match.namespace == 'parking' and 'facility' in request.resolver_match.url_name %} active{% endif %}" href="{% url 'parking:facility_list' %}"{% if request.resolver_match.namespace == 'parking' and 'facility' in request.resolver_match.url_name %} aria-current="page"{% endif %}>
+                    <i class="bi bi-building" aria-hidden="true"></i><span>Facilities</span>
+                </a>
+                <a class="sidebar-link{% if request.resolver_match.namespace == 'parking' and 'location' in request.resolver_match.url_name %} active{% endif %}" href="{% url 'parking:location_list' %}"{% if request.resolver_match.namespace == 'parking' and 'location' in request.resolver_match.url_name %} aria-current="page"{% endif %}>
+                    <i class="bi bi-geo-alt" aria-hidden="true"></i><span>Locations</span>
+                </a>
+                <a class="sidebar-link{% if request.resolver_match.namespace == 'parking' and 'report' in request.resolver_match.url_name %} active{% endif %}" href="{% url 'parking:reports' %}"{% if request.resolver_match.namespace == 'parking' and 'report' in request.resolver_match.url_name %} aria-current="page"{% endif %}>
+                    <i class="bi bi-bar-chart" aria-hidden="true"></i><span>Reports</span>
+                </a>
+            {% endif %}
+        </nav>
+
+        <p class="sidebar-label">Account</p>
+        <nav class="sidebar-nav" aria-label="Account navigation">
+            <a class="sidebar-link{% if request.resolver_match.url_name == 'profile' or request.resolver_match.url_name == 'edit_profile' %} active{% endif %}" href="{% url 'accounts:profile' %}"{% if request.resolver_match.url_name == 'profile' or request.resolver_match.url_name == 'edit_profile' %} aria-current="page"{% endif %}>
+                <i class="bi bi-person" aria-hidden="true"></i><span>My profile</span>
+            </a>
+        </nav>
     </div>
 
-    <p class="sidebar-label">PARKING</p>
-    <nav class="sidebar-nav" aria-label="Parking navigation">
-        {% if user.role == "ADMINISTRATOR" %}
-            <a class="sidebar-link{% if request.resolver_match.url_name == 'admin_dashboard' %} active{% endif %}" href="{% url 'accounts:admin_dashboard' %}"{% if request.resolver_match.url_name == 'admin_dashboard' %} aria-current="page"{% endif %}>
-                <i class="bi bi-grid-1x2" aria-hidden="true"></i><span>Administrator dashboard</span>
-            </a>
-            <a class="sidebar-link{% if request.resolver_match.namespace == 'parking' and 'facility' in request.resolver_match.url_name %} active{% endif %}" href="{% url 'parking:facility_list' %}"{% if request.resolver_match.namespace == 'parking' and 'facility' in request.resolver_match.url_name %} aria-current="page"{% endif %}>
-                <i class="bi bi-building" aria-hidden="true"></i><span>Facilities</span>
-            </a>
-            <a class="sidebar-link{% if request.resolver_match.namespace == 'parking' and 'location' in request.resolver_match.url_name %} active{% endif %}" href="{% url 'parking:location_list' %}"{% if request.resolver_match.namespace == 'parking' and 'location' in request.resolver_match.url_name %} aria-current="page"{% endif %}>
-                <i class="bi bi-geo-alt" aria-hidden="true"></i><span>Locations</span>
-            </a>
-        {% else %}
-            <a class="sidebar-link{% if request.resolver_match.url_name == 'driver_dashboard' %} active{% endif %}" href="{% url 'accounts:driver_dashboard' %}"{% if request.resolver_match.url_name == 'driver_dashboard' %} aria-current="page"{% endif %}>
-                <i class="bi bi-grid-1x2" aria-hidden="true"></i><span>Driver dashboard</span>
-            </a>
-            <a class="sidebar-link{% if request.resolver_match.url_name == 'session_create' %} active{% endif %}" href="{% url 'parking:session_create' %}"{% if request.resolver_match.url_name == 'session_create' %} aria-current="page"{% endif %}>
-                <i class="bi bi-camera" aria-hidden="true"></i><span>Park car</span>
-            </a>
-            <a class="sidebar-link{% if request.resolver_match.namespace == 'parking' and request.resolver_match.url_name != 'session_create' and 'facility' not in request.resolver_match.url_name and 'location' not in request.resolver_match.url_name and 'report' not in request.resolver_match.url_name %} active{% endif %}" href="{% url 'parking:session_list' %}"{% if request.resolver_match.namespace == 'parking' and request.resolver_match.url_name != 'session_create' and 'facility' not in request.resolver_match.url_name and 'location' not in request.resolver_match.url_name and 'report' not in request.resolver_match.url_name %} aria-current="page"{% endif %}>
-                <i class="bi bi-clock-history" aria-hidden="true"></i><span>Parking sessions</span>
-            </a>
-            <a class="sidebar-link{% if request.resolver_match.namespace == 'vehicles' %} active{% endif %}" href="{% url 'vehicles:list' %}"{% if request.resolver_match.namespace == 'vehicles' %} aria-current="page"{% endif %}>
-                <i class="bi bi-car-front" aria-hidden="true"></i><span>My vehicles</span>
-            </a>
-            <a class="sidebar-link{% if request.resolver_match.namespace == 'parking' and 'facility' in request.resolver_match.url_name %} active{% endif %}" href="{% url 'parking:facility_list' %}"{% if request.resolver_match.namespace == 'parking' and 'facility' in request.resolver_match.url_name %} aria-current="page"{% endif %}>
-                <i class="bi bi-building" aria-hidden="true"></i><span>Facilities</span>
-            </a>
-            <a class="sidebar-link{% if request.resolver_match.namespace == 'parking' and 'location' in request.resolver_match.url_name %} active{% endif %}" href="{% url 'parking:location_list' %}"{% if request.resolver_match.namespace == 'parking' and 'location' in request.resolver_match.url_name %} aria-current="page"{% endif %}>
-                <i class="bi bi-geo-alt" aria-hidden="true"></i><span>Locations</span>
-            </a>
-            <a class="sidebar-link{% if request.resolver_match.namespace == 'parking' and 'report' in request.resolver_match.url_name %} active{% endif %}" href="{% url 'parking:reports' %}"{% if request.resolver_match.namespace == 'parking' and 'report' in request.resolver_match.url_name %} aria-current="page"{% endif %}>
-                <i class="bi bi-bar-chart" aria-hidden="true"></i><span>Reports</span>
-            </a>
-        {% endif %}
-    </nav>
-
-    <p class="sidebar-label sidebar-label-account">ACCOUNT</p>
-    <nav class="sidebar-nav" aria-label="Account navigation">
-        <a class="sidebar-link{% if request.resolver_match.url_name == 'profile' or request.resolver_match.url_name == 'edit_profile' %} active{% endif %}" href="{% url 'accounts:profile' %}"{% if request.resolver_match.url_name == 'profile' or request.resolver_match.url_name == 'edit_profile' %} aria-current="page"{% endif %}>
-            <i class="bi bi-person" aria-hidden="true"></i><span>My profile</span>
-        </a>
-    </nav>
-</div>
+    <div class="sidebar-user">
+        <span class="avatar" aria-hidden="true">{{ user.first_name|default:user.username|slice:":1"|upper }}{{ user.last_name|slice:":1"|upper }}</span>
+        <div class="sidebar-user-meta">
+            <strong>{{ user.get_full_name|default:user.username }}</strong>
+            <small>{{ user.get_role_display }}</small>
+        </div>
+        <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button class="btn-icon" type="submit" title="Log out" aria-label="Log out">
+                <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+            </button>
+        </form>
+    </div>
+</aside>

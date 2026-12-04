@@ -1,115 +1,221 @@
 {% extends "base.html" %}
-{% block title %}Driver dashboard{% endblock %}
+{% block title %}Overview{% endblock %}
+{% block topbar_title %}Overview{% endblock %}
 {% block content %}
-<div class="content-shell">
-    <p class="eyebrow mb-2">PARK, SNAP &amp; RETURN</p>
-    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
-        <div>
-            <h1 class="h2 fw-bold mb-1">Welcome{% if user.first_name %}, {{ user.first_name }}{% endif %}</h1>
-            <p class="text-secondary mb-0">Manage your ParkMe account, vehicles, and parking sessions.</p>
-        </div>
-        <div class="d-flex flex-wrap gap-2">
-            <a class="btn btn-primary" href="{% url 'parking:session_create' %}"><i class="bi bi-camera me-1" aria-hidden="true"></i>Park car</a>
-            <a class="btn btn-outline-primary" href="{% url 'vehicles:add' %}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add vehicle</a>
-        </div>
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Welcome{% if user.first_name %}, {{ user.first_name }}{% endif %}</h1>
+        <p class="page-subtitle">Manage your ParkMe account, vehicles, and active parking sessions.</p>
     </div>
-
-    <div class="row g-3 mb-4">
-        <div class="col-6 col-lg-3">
-            <a class="dashboard-stat-link" href="{% url 'parking:session_list' %}?status=ACTIVE">
-                <article class="stat-card p-3 p-md-4 rounded-4 h-100">
-                    <p class="small text-secondary mb-1">Active parking</p>
-                    <p class="display-6 fw-bold mb-0">{{ active_session_count }}</p>
-                </article>
-            </a>
-        </div>
-        <div class="col-6 col-lg-3">
-            <a class="dashboard-stat-link" href="{% url 'parking:session_list' %}">
-                <article class="stat-card p-3 p-md-4 rounded-4 h-100">
-                    <p class="small text-secondary mb-1">Total sessions</p>
-                    <p class="display-6 fw-bold mb-0">{{ total_session_count }}</p>
-                </article>
-            </a>
-        </div>
-        <div class="col-6 col-lg-3">
-            <a class="dashboard-stat-link" href="{% url 'vehicles:list' %}">
-                <article class="stat-card p-3 p-md-4 rounded-4 h-100">
-                    <p class="small text-secondary mb-1">Registered vehicles:</p>
-                    <p class="display-6 fw-bold mb-0">{{ vehicle_count }}</p>
-                </article>
-            </a>
-        </div>
-        <div class="col-6 col-lg-3">
-            <a class="dashboard-stat-link" href="{% url 'parking:facility_list' %}">
-                <article class="stat-card p-3 p-md-4 rounded-4 h-100">
-                    <p class="small text-secondary mb-1">Facilities</p>
-                    <p class="display-6 fw-bold mb-0">{{ facility_count }}</p>
-                </article>
-            </a>
-        </div>
+    <div class="page-actions">
+        <a class="btn btn-outline-secondary" href="{% url 'vehicles:add' %}">
+            <i class="bi bi-car-front" aria-hidden="true"></i>Add vehicle
+        </a>
+        <a class="btn btn-primary" href="{% url 'parking:session_create' %}">
+            <i class="bi bi-camera" aria-hidden="true"></i>Park car
+        </a>
     </div>
+</div>
 
-    <section class="surface-card p-4 mb-4">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <a class="stat" href="{% url 'parking:session_list' %}?status=ACTIVE">
+            <span class="stat-icon is-success"><i class="bi bi-p-circle" aria-hidden="true"></i></span>
             <div>
-                <h2 class="h5 mb-1">Active parking sessions</h2>
-                <p class="text-secondary small mb-0">Quick view of vehicles currently parked.</p>
+                <p class="stat-label">Active parking</p>
+                <p class="stat-value">{{ active_session_count }}</p>
             </div>
-            <a class="btn btn-sm btn-outline-primary" href="{% url 'parking:session_list' %}">View all sessions</a>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a class="stat" href="{% url 'parking:session_list' %}">
+            <span class="stat-icon"><i class="bi bi-clock-history" aria-hidden="true"></i></span>
+            <div>
+                <p class="stat-label">Total sessions</p>
+                <p class="stat-value">{{ total_session_count }}</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a class="stat" href="{% url 'vehicles:list' %}">
+            <span class="stat-icon is-neutral"><i class="bi bi-car-front" aria-hidden="true"></i></span>
+            <div>
+                <p class="stat-label">Registered vehicles:</p>
+                <p class="stat-value">{{ vehicle_count }}</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a class="stat" href="{% url 'parking:facility_list' %}">
+            <span class="stat-icon is-warning"><i class="bi bi-building" aria-hidden="true"></i></span>
+            <div>
+                <p class="stat-label">Facilities</p>
+                <p class="stat-value">{{ facility_count }}</p>
+            </div>
+        </a>
+    </div>
+</div>
+
+<section class="panel mb-4">
+    <div class="panel-header">
+        <div>
+            <h2 class="section-title">Active parking sessions</h2>
+            <p>Where your vehicles are parked right now.</p>
         </div>
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'parking:session_list' %}">View all</a>
+    </div>
+    <div class="panel-body">
         {% if active_sessions %}
-            <div class="d-grid gap-3">
-                {% for session in active_sessions %}
-                    <div class="p-3 rounded-3 border bg-light-subtle d-flex flex-wrap justify-content-between align-items-center gap-3">
-                        <div>
-                            <div class="fw-bold">{{ session.vehicle.plate_number }}{% if session.vehicle.brand_model %} · {{ session.vehicle.brand_model }}{% endif %}</div>
-                            <div class="text-secondary small">{{ session.location }} · Parked {{ session.parked_at|date:"M d, Y g:i A" }}</div>
+            {% for session in active_sessions %}
+                <article class="spot-card">
+                    <div class="spot-head">
+                        <div class="spot-facility">
+                            <span class="facility-icon"><i class="bi bi-building" aria-hidden="true"></i></span>
+                            <div>
+                                <strong>{{ session.location.facility.name }}</strong>
+                                <small>{{ session.location.facility.get_facility_type_display }}</small>
+                            </div>
                         </div>
                         <div class="d-flex flex-wrap align-items-center gap-2">
+                            <span class="plate">{{ session.vehicle.plate_number }}</span>
+                            <span class="badge-status is-active">{{ session.get_status_display }}</span>
+                        </div>
+                    </div>
+
+                    <div class="spot-grid">
+                        <div>
+                            <span>Floor / level</span>
+                            <strong>{{ session.location.floor_level }}</strong>
+                        </div>
+                        <div>
+                            <span>Zone / color</span>
+                            <strong>{{ session.location.zone }}</strong>
+                        </div>
+                        <div>
+                            <span>Stall</span>
+                            <strong>{{ session.location.stall_number }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="spot-foot">
+                        <div class="spot-meta">
+                            <span><i class="bi bi-clock" aria-hidden="true"></i>Parked {{ session.parked_at|date:"M d, Y g:i A" }}</span>
                             {% if session.timer %}
                                 <span class="timer-pill">
                                     <i class="bi bi-stopwatch" aria-hidden="true"></i>
                                     <span class="timer-countdown" data-expiration="{{ session.timer.expiration_time|date:'c' }}">--:--:--</span>
                                 </span>
                             {% endif %}
-                            <a class="btn btn-sm btn-outline-primary" href="{% url 'parking:session_detail' session.pk %}">Open</a>
-                            <form method="post" action="{% url 'parking:session_complete' session.pk %}" class="d-inline">
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a class="btn btn-sm btn-outline-secondary" href="{% url 'parking:session_detail' session.pk %}">Open details</a>
+                            <form method="post" action="{% url 'parking:session_complete' session.pk %}">
                                 {% csrf_token %}
-                                <button class="btn btn-sm btn-primary" type="submit">Mark completed</button>
+                                <button class="btn btn-sm btn-primary" type="submit">
+                                    <i class="bi bi-check2-circle" aria-hidden="true"></i>Mark completed
+                                </button>
                             </form>
                         </div>
                     </div>
-                {% endfor %}
-            </div>
+                </article>
+            {% endfor %}
         {% else %}
-            <div class="empty-state compact">
-                <i class="bi bi-p-circle" aria-hidden="true"></i>
-                <p>No active parking sessions right now. Snap and save your spot when you park.</p>
+            <div class="empty empty-compact">
+                <span class="empty-icon"><i class="bi bi-p-circle" aria-hidden="true"></i></span>
+                <h3>No active parking sessions</h3>
+                <p class="mb-3">Snap and save your spot the next time you park.</p>
+                <a class="btn btn-sm btn-primary" href="{% url 'parking:session_create' %}">
+                    <i class="bi bi-camera" aria-hidden="true"></i>Park car
+                </a>
             </div>
         {% endif %}
-    </section>
+    </div>
+</section>
 
-    <section class="surface-card p-4 mb-4">
-        <div class="d-flex justify-content-between align-items-start gap-3">
-            <div>
-                <h2 class="h5 mb-1">Account overview</h2>
-                <p class="text-secondary mb-0">Your ParkMe account is active. View your profile or update your personal details at any time.</p>
+<div class="row g-4">
+    <div class="col-lg-7">
+        <section class="panel h-100">
+            <div class="panel-header">
+                <div>
+                    <h2 class="section-title">Account overview</h2>
+                    <p>Private profile and membership status.</p>
+                </div>
+                <span class="badge-status is-active">Active</span>
             </div>
-            <span class="status-badge status-active">Active account</span>
-        </div>
-        <hr>
-        <dl class="row mb-0">
-            <dt class="col-sm-3 py-2">Username</dt><dd class="col-sm-9 py-2">{{ user.username }}</dd>
-            <dt class="col-sm-3 py-2">Email</dt><dd class="col-sm-9 py-2">{{ user.email }}</dd>
-            <dt class="col-sm-3 py-2">Role</dt><dd class="col-sm-9 py-2">{{ user.get_role_display }}</dd>
-            <dt class="col-sm-3 py-2">Profile status</dt><dd class="col-sm-9 py-2">{% if profile_complete %}Name and email are up to date.{% else %}Add your name to complete your profile.{% endif %}</dd>
-        </dl>
-    </section>
+            <div class="panel-body">
+                <dl class="detail-list">
+                    <div class="detail-row">
+                        <dt>Username</dt>
+                        <dd>{{ user.username }}</dd>
+                    </div>
+                    <div class="detail-row">
+                        <dt>Email</dt>
+                        <dd>{{ user.email }}</dd>
+                    </div>
+                    <div class="detail-row">
+                        <dt>Role</dt>
+                        <dd>{{ user.get_role_display }}</dd>
+                    </div>
+                    <div class="detail-row">
+                        <dt>Profile status</dt>
+                        <dd>{% if profile_complete %}Name and email are up to date.{% else %}Add your name to complete your profile.{% endif %}</dd>
+                    </div>
+                </dl>
+            </div>
+        </section>
+    </div>
 
-    <div class="d-flex flex-wrap gap-2">
-        <a class="btn btn-outline-primary" href="{% url 'accounts:profile' %}">View your profile</a>
-        <a class="btn btn-outline-secondary" href="{% url 'accounts:edit_profile' %}">Edit profile</a>
-        <a class="btn btn-outline-secondary" href="{% url 'parking:reports' %}">Parking reports</a>
+    <div class="col-lg-5">
+        <section class="panel h-100">
+            <div class="panel-header">
+                <div>
+                    <h2 class="section-title">Quick actions</h2>
+                    <p>Common shortcuts across your workspace.</p>
+                </div>
+            </div>
+            <ul class="action-list">
+                <li>
+                    <a class="action-row" href="{% url 'parking:session_create' %}">
+                        <span class="action-icon"><i class="bi bi-camera" aria-hidden="true"></i></span>
+                        <span class="action-text">
+                            <strong>Park car</strong>
+                            <small>Log a spot, photo, and timer</small>
+                        </span>
+                        <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                    </a>
+                </li>
+                <li>
+                    <a class="action-row" href="{% url 'vehicles:list' %}">
+                        <span class="action-icon"><i class="bi bi-car-front" aria-hidden="true"></i></span>
+                        <span class="action-text">
+                            <strong>My vehicles</strong>
+                            <small>View or register plate numbers</small>
+                        </span>
+                        <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                    </a>
+                </li>
+                <li>
+                    <a class="action-row" href="{% url 'parking:reports' %}">
+                        <span class="action-icon"><i class="bi bi-bar-chart" aria-hidden="true"></i></span>
+                        <span class="action-text">
+                            <strong>Parking reports</strong>
+                            <small>Sessions by vehicle, facility, month</small>
+                        </span>
+                        <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                    </a>
+                </li>
+                <li>
+                    <a class="action-row" href="{% url 'accounts:profile' %}">
+                        <span class="action-icon"><i class="bi bi-person" aria-hidden="true"></i></span>
+                        <span class="action-text">
+                            <strong>My profile</strong>
+                            <small>Review or update account details</small>
+                        </span>
+                        <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                    </a>
+                </li>
+            </ul>
+        </section>
     </div>
 </div>
 {% endblock %}

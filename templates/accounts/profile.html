@@ -1,28 +1,52 @@
 {% extends "base.html" %}
 {% block title %}My profile{% endblock %}
+{% block topbar_title %}My profile{% endblock %}
+{% block page_class %}page-narrow{% endblock %}
 {% block content %}
-<div class="content-shell">
-    <p class="eyebrow mb-2">YOUR ACCOUNT</p>
-    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
-        <div>
-            <h1 class="h2 fw-bold mb-1">My profile</h1>
-            <p class="text-secondary mb-0">Review the details associated with your ParkMe account.</p>
-        </div>
-        <a class="btn btn-outline-primary" href="{% url 'accounts:edit_profile' %}">Edit profile</a>
+<div class="page-header">
+    <div>
+        <h1 class="page-title">My profile</h1>
+        <p class="page-subtitle">Personal details associated with your ParkMe account.</p>
     </div>
-    <div class="profile-card p-4 rounded-4">
-        <dl class="row mb-0">
-            <dt class="col-sm-4 py-2">Name</dt>
-            <dd class="col-sm-8 py-2">{{ profile_user.get_full_name|default:"Not provided" }}</dd>
-            <dt class="col-sm-4 py-2">Username</dt>
-            <dd class="col-sm-8 py-2">{{ profile_user.username }}</dd>
-            <dt class="col-sm-4 py-2">Email</dt>
-            <dd class="col-sm-8 py-2">{{ profile_user.email }}</dd>
-            <dt class="col-sm-4 py-2">Role</dt>
-            <dd class="col-sm-8 py-2">{{ profile_user.get_role_display }}</dd>
-            <dt class="col-sm-4 py-2">Member since</dt>
-            <dd class="col-sm-8 py-2">{{ profile_user.date_joined|date:"F j, Y" }}</dd>
-        </dl>
+    <div class="page-actions">
+        <a class="btn btn-primary" href="{% url 'accounts:edit_profile' %}">
+            <i class="bi bi-pencil" aria-hidden="true"></i>Edit profile
+        </a>
     </div>
 </div>
+
+<section class="panel">
+    <div class="panel-body d-flex flex-wrap align-items-center gap-3 border-bottom">
+        <span class="avatar avatar-lg" aria-hidden="true">{{ profile_user.first_name|default:profile_user.username|slice:":1"|upper }}{{ profile_user.last_name|slice:":1"|upper }}</span>
+        <div class="me-auto">
+            <h2 class="h5 mb-1">{{ profile_user.get_full_name|default:profile_user.username }}</h2>
+            <p class="text-muted small mb-0">@{{ profile_user.username }} · {{ profile_user.email }}</p>
+        </div>
+        <span class="badge-status is-active">{{ profile_user.get_role_display }}</span>
+    </div>
+    <div class="panel-body">
+        <dl class="detail-list">
+            <div class="detail-row">
+                <dt>Full name</dt>
+                <dd>{{ profile_user.get_full_name|default:"Not provided" }}</dd>
+            </div>
+            <div class="detail-row">
+                <dt>Username</dt>
+                <dd>{{ profile_user.username }}</dd>
+            </div>
+            <div class="detail-row">
+                <dt>Email address</dt>
+                <dd>{{ profile_user.email }}</dd>
+            </div>
+            <div class="detail-row">
+                <dt>Role</dt>
+                <dd>{{ profile_user.get_role_display }}</dd>
+            </div>
+            <div class="detail-row">
+                <dt>Member since</dt>
+                <dd>{{ profile_user.date_joined|date:"F j, Y" }}</dd>
+            </div>
+        </dl>
+    </div>
+</section>
 {% endblock %}
