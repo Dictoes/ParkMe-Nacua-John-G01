@@ -33,6 +33,11 @@ class RegistrationTests(TestCase):
         self.assertTrue(user.check_password("ParkMe-Secure-Password-481!"))
         self.assertNotEqual(user.password, "ParkMe-Secure-Password-481!")
 
+    def test_static_asset_urls_are_root_relative_on_nested_pages(self):
+        response = self.client.get(reverse("accounts:login"))
+
+        self.assertContains(response, 'href="/static/css/style.css"')
+
     def test_registration_requires_required_fields(self):
         response = self.client.post(reverse("accounts:register"), {})
 
