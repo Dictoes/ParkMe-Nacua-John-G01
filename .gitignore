@@ -8,6 +8,7 @@ __pycache__/
 *.py[cod]
 *.sqlite3
 staticfiles/
+.vercel/
 media/*
 !media/.gitkeep
 .coverage
